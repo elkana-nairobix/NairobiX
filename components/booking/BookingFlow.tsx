@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { FormInput, FormTextarea, FieldError } from "@/components/forms/FormField";
+import { FormInput, FieldError } from "@/components/forms/FormField";
 import { SingleChoiceCards } from "@/components/forms/ChoiceCard";
 import { SecuringSessionTransition } from "@/components/booking/SecuringSessionTransition";
 import { GrowthSessionConfirmed } from "@/components/booking/GrowthSessionConfirmed";
@@ -16,7 +17,6 @@ const STEPS = ["Time", "Details", "Confirm"] as const;
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[+()\d\s-]{7,20}$/;
-const URL_REGEX = /^https?:\/\/.+/i;
 const NAIROBI_TZ = "Africa/Nairobi";
 
 const DATE_FORMATTER_LONG = new Intl.DateTimeFormat("en-KE", {
@@ -26,37 +26,41 @@ const DATE_FORMATTER_LONG = new Intl.DateTimeFormat("en-KE", {
   month: "long",
   year: "numeric",
 });
-const MONTH_FORMATTER = new Intl.DateTimeFormat("en-KE", { month: "long", year: "numeric" });
-const SHORT_MONTH = new Intl.DateTimeFormat("en-KE", { month: "short" });
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+const MONTH_FORMATTER = new Intl.DateTimeFormat("en-KE", { month: "long", year: "numeric", timeZone: "UTC" });
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-function toISODate(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+function getNairobiTodayISO(): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: NAIROBI_TZ,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${values.year}-${values.month}-${values.day}`;
 }
 
-function isWeekend(date: Date): boolean {
-  const day = date.getDay();
-  return day === 0 || day === 6;
+function formatNairobiDate(isoDate: string): string {
+  return DATE_FORMATTER_LONG.format(new Date(`${isoDate}T12:00:00+03:00`));
 }
 
-/**
- * Only weekdays — NairobiX is available Monday–Friday. Starts from today:
- * Zoho Bookings is the source of truth for whether any slots remain, so the
- * calendar offers today and lets the availability fetch decide.
- */
-function buildUpcomingDates(count: number): Date[] {
-  const dates: Date[] = [];
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  for (let i = 0; dates.length < count; i += 1) {
-    const candidate = new Date(today);
-    candidate.setDate(today.getDate() + i);
-    if (!isWeekend(candidate)) dates.push(candidate);
+function buildMonthDates(month: string): Array<string | null> {
+  const [year, monthNumber] = month.split("-").map(Number);
+  const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
+  const firstWeekday = new Date(Date.UTC(year, monthNumber - 1, 1)).getUTCDay();
+  const dates: Array<string | null> = Array((firstWeekday + 6) % 7).fill(null);
+
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    dates.push(`${month}-${String(day).padStart(2, "0")}`);
   }
+  while (dates.length % 7 !== 0) dates.push(null);
   return dates;
+}
+
+function shiftMonth(month: string, offset: number): string {
+  const [year, monthNumber] = month.split("-").map(Number);
+  const date = new Date(Date.UTC(year, monthNumber - 1 + offset, 1));
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
 function formatTime12h(time: string): string {
@@ -84,19 +88,12 @@ const initialFormState = {
   businessName: "",
   email: "",
   phone: "",
-  website: "",
   discussionTopic: "",
-  priority: "",
 };
 
 type Phase = "form" | "submitting" | "securing" | "confirmed";
 
-/**
- * The consultation booking workspace: session context on the left (sticky on
- * desktop), the booking interface on the right. On confirmation the whole
- * workspace is replaced by the confirmation composition.
- */
-export function BookingFlow({ context }: { context: ReactNode }) {
+export function BookingFlow() {
   const [step, setStep] = useState(0);
   const [phase, setPhase] = useState<Phase>("form");
 
@@ -106,6 +103,8 @@ export function BookingFlow({ context }: { context: ReactNode }) {
   const [isLoadingTimes, setIsLoadingTimes] = useState(false);
   const [availabilityError, setAvailabilityError] = useState("");
   const [exhaustedDates, setExhaustedDates] = useState<Set<string>>(new Set());
+  const [availableDates, setAvailableDates] = useState<Set<string>>(new Set());
+  const [visibleMonth, setVisibleMonth] = useState(() => getNairobiTodayISO().slice(0, 7));
   const [reloadKey, setReloadKey] = useState(0);
   const [localTime, setLocalTime] = useState<string | null>(null);
 
@@ -115,7 +114,8 @@ export function BookingFlow({ context }: { context: ReactNode }) {
   const [bookingId, setBookingId] = useState<string | undefined>();
 
   const panelRef = useRef<HTMLDivElement>(null);
-  const upcomingDates = useMemo(() => buildUpcomingDates(20), []);
+  const todayISO = getNairobiTodayISO();
+  const calendarDates = useMemo(() => buildMonthDates(visibleMonth), [visibleMonth]);
 
   useEffect(() => {
     if (!selectedDateISO) return;
@@ -131,7 +131,16 @@ export function BookingFlow({ context }: { context: ReactNode }) {
         }
         const times: string[] = payload.times || [];
         setAvailableTimes(times);
-        if (times.length === 0) setExhaustedDates((prev) => new Set(prev).add(selectedDateISO));
+        if (times.length === 0) {
+          setExhaustedDates((prev) => new Set(prev).add(selectedDateISO));
+        } else {
+          setAvailableDates((prev) => new Set(prev).add(selectedDateISO));
+          setExhaustedDates((prev) => {
+            const next = new Set(prev);
+            next.delete(selectedDateISO);
+            return next;
+          });
+        }
       })
       .catch(() => {
         if (!cancelled) setAvailabilityError("We couldn't load times for this date — the connection may have dropped.");
@@ -154,6 +163,7 @@ export function BookingFlow({ context }: { context: ReactNode }) {
   };
 
   const handleSelectDate = (iso: string) => {
+    if (iso < todayISO || exhaustedDates.has(iso)) return;
     setSelectedDateISO(iso);
     setSelectedTime(null);
     setLocalTime(null);
@@ -185,14 +195,9 @@ export function BookingFlow({ context }: { context: ReactNode }) {
     const errors: Record<string, string> = {};
     if (!formData.firstName.trim()) errors.firstName = "Please enter your first name.";
     if (!formData.lastName.trim()) errors.lastName = "Please enter your last name.";
-    if (!formData.businessName.trim()) errors.businessName = "Please enter your business name — or your own name if you're independent.";
     if (!formData.email.trim()) errors.email = "Please enter the email the confirmation should go to.";
     else if (!EMAIL_REGEX.test(formData.email.trim())) errors.email = "That email doesn't look complete — check for a missing @ or domain.";
-    if (!formData.phone.trim()) errors.phone = "Please enter a phone or WhatsApp number.";
-    else if (!PHONE_REGEX.test(formData.phone.trim())) errors.phone = "Please use digits only, with an optional + and country code.";
-    if (formData.website.trim() && !URL_REGEX.test(formData.website.trim())) errors.website = "Please start the address with https://";
-    if (!formData.discussionTopic) errors.discussionTopic = "Please choose the area you'd most like to focus on.";
-    if (!formData.priority.trim()) errors.priority = "A sentence is enough — it helps us prepare.";
+    if (formData.phone.trim() && !PHONE_REGEX.test(formData.phone.trim())) errors.phone = "Please use a valid phone number.";
     setFormErrors(errors);
     const first = Object.keys(errors)[0];
     if (first) requestAnimationFrame(() => document.querySelector<HTMLElement>(`[name="${first}"]`)?.focus());
@@ -234,9 +239,7 @@ export function BookingFlow({ context }: { context: ReactNode }) {
         businessName: formData.businessName.trim(),
         email: formData.email.trim(),
         phone: formData.phone.trim(),
-        website: formData.website.trim(),
         discussionTopic: formData.discussionTopic,
-        priority: formData.priority.trim(),
         // Tracking is for the server-side Meta event only. Attribution reaches Zoho
         // Bookings only when ZOHO_BOOKINGS_ATTRIBUTION_FIELD names a configured field.
         ...formTrackingPayload(eventId),
@@ -272,7 +275,7 @@ export function BookingFlow({ context }: { context: ReactNode }) {
   if (phase === "confirmed" && selectedDateISO && selectedTime) {
     return (
       <GrowthSessionConfirmed
-        formattedDate={DATE_FORMATTER_LONG.format(new Date(`${selectedDateISO}T00:00:00`))}
+        formattedDate={formatNairobiDate(selectedDateISO)}
         formattedTime={formatTime12h(selectedTime)}
         localTime={localTime}
         email={formData.email}
@@ -284,70 +287,85 @@ export function BookingFlow({ context }: { context: ReactNode }) {
   }
 
   const isLocked = phase === "submitting";
-  const selectedLabel = selectedDateISO ? DATE_FORMATTER_LONG.format(new Date(`${selectedDateISO}T00:00:00`)) : "";
-  const leadingBlanks = upcomingDates.length ? (upcomingDates[0].getDay() + 6) % 7 : 0;
+  const selectedLabel = selectedDateISO ? formatNairobiDate(selectedDateISO) : "";
+  const monthDate = new Date(`${visibleMonth}-01T00:00:00Z`);
 
   return (
-    // data-nia-quiet: Nia stays still while the visitor is working in here.
-    <div data-nia-quiet className="grid gap-12 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-14">
-      <aside className="order-2 lg:order-1">
-        <div className="lg:sticky lg:top-28">{context}</div>
-      </aside>
-
-      <div ref={panelRef} className="order-1 scroll-mt-24 lg:order-2">
+    <div data-nia-quiet ref={panelRef} className="min-w-0 scroll-mt-24">
         <StepIndicator step={step} />
-        <div className="mt-6 border border-white/10 bg-[#0c0d0e] p-5 sm:p-8">
+        <div className="mt-6 border-y border-white/10 bg-white/[0.015] px-4 py-6 sm:px-7 sm:py-8 lg:px-9 lg:py-9">
           {phase === "securing" ? (
             <SecuringSessionTransition />
           ) : (
             <>
               {step === 0 && (
                 <section key="time" className="animate-step-fade" aria-labelledby="booking-time-heading">
-                  <StepHeading number="01" id="booking-time-heading" title="Choose a time">
-                    30 minutes · Monday–Friday · times shown in East Africa Time (Nairobi)
+                  <StepHeading number="01" id="booking-time-heading" title="Choose a date and time">
+                    Live availability · East Africa Time
                   </StepHeading>
 
-                  <div role="group" aria-label="Available weekdays">
-                    <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
-                      {WEEKDAYS.map((d) => (
-                        <p key={d} className="pb-1 text-center font-mono text-[10px] uppercase tracking-[0.18em] text-white/40">
-                          {d}
+                  <div className="border-t border-white/10 pt-5">
+                    <div className="mb-5 flex items-center justify-between gap-4">
+                      <h3 className="font-display text-xl font-medium text-white sm:text-2xl">{MONTH_FORMATTER.format(monthDate)}</h3>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          aria-label="Previous month"
+                          disabled={visibleMonth <= todayISO.slice(0, 7)}
+                          onClick={() => setVisibleMonth((month) => shiftMonth(month, -1))}
+                          className="flex size-11 items-center justify-center border border-white/15 text-white/70 transition hover:border-white/35 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-30"
+                        >
+                          <ChevronLeft size={18} aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Next month"
+                          onClick={() => setVisibleMonth((month) => shiftMonth(month, 1))}
+                          className="flex size-11 items-center justify-center border border-white/15 text-white/70 transition hover:border-white/35 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+                        >
+                          <ChevronRight size={18} aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                    <div role="group" aria-label={`Dates in ${MONTH_FORMATTER.format(monthDate)}`} className="grid grid-cols-7 gap-1 sm:gap-2">
+                      {WEEKDAYS.map((weekday) => (
+                        <p key={weekday} className="pb-2 text-center font-mono text-[9px] uppercase tracking-[0.12em] text-white/40 sm:text-[10px]">
+                          {weekday}
                         </p>
                       ))}
-                      {Array.from({ length: leadingBlanks }).map((_, i) => (
-                        <span key={`blank-${i}`} aria-hidden="true" />
-                      ))}
-                      {upcomingDates.map((date, i) => {
-                        const iso = toISODate(date);
+                      {calendarDates.map((iso, index) => {
+                        if (!iso) return <span key={`blank-${index}`} aria-hidden="true" />;
+                        const date = new Date(`${iso}T00:00:00Z`);
+                        const dayOfWeek = date.getUTCDay();
+                        const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+                        const isPast = iso < todayISO;
+                        const isUnavailable = exhaustedDates.has(iso);
+                        const isDisabled = isPast || isWeekend || isUnavailable;
                         const isSelected = selectedDateISO === iso;
-                        const isExhausted = exhaustedDates.has(iso) && !isSelected;
-                        const newMonth = i === 0 || date.getMonth() !== upcomingDates[i - 1].getMonth();
+                        const hasLiveAvailability = availableDates.has(iso);
                         return (
                           <button
                             key={iso}
                             type="button"
+                            disabled={isDisabled}
                             onClick={() => handleSelectDate(iso)}
                             aria-pressed={isSelected}
-                            aria-label={`${DATE_FORMATTER_LONG.format(new Date(`${iso}T00:00:00`))}${isExhausted ? ", no times left" : ""}`}
-                            className={`relative min-h-12 rounded-md border px-1 py-2 text-center transition ${
-                              isSelected
-                                ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-white"
-                                : isExhausted
-                                  ? "border-white/5 text-white/30 line-through decoration-white/20"
-                                  : "border-white/10 text-white/80 hover:border-white/25 hover:bg-white/[0.04]"
+                            aria-label={`${formatNairobiDate(iso)}${hasLiveAvailability ? ", times available" : isUnavailable ? ", no times available" : ""}`}
+                            className={`relative aspect-square min-h-10 border text-sm transition sm:min-h-12 sm:text-base ${
+                              isSelected && !isUnavailable
+                                ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-on-primary)]"
+                                : isDisabled
+                                  ? "cursor-not-allowed border-transparent text-white/20"
+                                  : "border-white/10 text-white/80 hover:border-white/35 hover:bg-white/[0.04] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-primary)]"
                             }`}
                           >
-                            {newMonth ? (
-                              <span className="block font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--color-primary)]">
-                                {SHORT_MONTH.format(date)}
-                              </span>
-                            ) : null}
-                            <span className="block text-base font-semibold">{date.getDate()}</span>
+                            {date.getUTCDate()}
+                            {hasLiveAvailability && !isSelected ? <span aria-hidden="true" className="absolute bottom-1 left-1/2 size-1 -translate-x-1/2 rounded-full bg-[var(--color-primary)]" /> : null}
                           </button>
                         );
                       })}
                     </div>
-                    <p className="mt-2 text-xs text-white/40">{MONTH_FORMATTER.format(upcomingDates[0])} onwards · weekends unavailable</p>
+                    <p className="mt-4 text-xs leading-5 text-white/40">Choose a weekday to check live availability. Weekends are unavailable.</p>
                   </div>
 
                   <div className="mt-6 border-t border-white/10 pt-6" aria-live="polite">
@@ -358,9 +376,9 @@ export function BookingFlow({ context }: { context: ReactNode }) {
                         <p className="text-sm font-medium text-white">{selectedLabel}</p>
                         {isLoadingTimes ? (
                           <>
-                            <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4" aria-hidden="true">
-                              {[0, 1, 2, 3].map((i) => (
-                                <span key={i} className="h-11 animate-pulse rounded-md bg-white/[0.05]" />
+                            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3" aria-hidden="true">
+                              {[0, 1, 2, 3, 4, 5].map((index) => (
+                                <span key={index} className="h-12 animate-pulse bg-white/[0.05]" />
                               ))}
                             </div>
                             <p className="sr-only">Checking availability…</p>
@@ -375,7 +393,7 @@ export function BookingFlow({ context }: { context: ReactNode }) {
                         ) : availableTimes.length === 0 ? (
                           <p className="mt-4 text-sm text-white/60">No times are left on this day. Please choose another day above.</p>
                         ) : (
-                          <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4" role="group" aria-label="Available times">
+                          <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Available times">
                             {availableTimes.map((time) => {
                               const isSelected = selectedTime === time;
                               return (
@@ -384,7 +402,7 @@ export function BookingFlow({ context }: { context: ReactNode }) {
                                   type="button"
                                   onClick={() => handleSelectTime(time)}
                                   aria-pressed={isSelected}
-                                  className={`min-h-11 rounded-md border px-2 text-sm transition ${
+                                  className={`min-h-12 border px-3 text-sm transition ${
                                     isSelected
                                       ? "border-[var(--color-primary)] bg-[var(--color-primary)]/10 text-white"
                                       : "border-white/10 text-white/80 hover:border-white/25 hover:bg-white/[0.04]"
@@ -405,29 +423,26 @@ export function BookingFlow({ context }: { context: ReactNode }) {
                     note={selectedTime ? `${selectedLabel} · ${formatTime12h(selectedTime)} EAT` : "Availability comes directly from our calendar."}
                     onNext={goToNextStep}
                     nextDisabled={!selectedDateISO || !selectedTime}
-                    nextLabel="Continue to your details →"
+                    nextLabel="Continue to details →"
                   />
                 </section>
               )}
 
               {step === 1 && (
                 <section key="details" className="animate-step-fade" aria-labelledby="booking-details-heading">
-                  <StepHeading number="02" id="booking-details-heading" title="About you and your business">
-                    So the conversation is useful from the first minute. About two minutes.
-                  </StepHeading>
+                  <StepHeading number="02" id="booking-details-heading" title="Your details" />
 
                   <div className="grid gap-5 sm:grid-cols-2">
                     <FormInput label="First name" name="firstName" value={formData.firstName} onChange={handleFieldChange} required autoComplete="given-name" error={formErrors.firstName} />
                     <FormInput label="Last name" name="lastName" value={formData.lastName} onChange={handleFieldChange} required autoComplete="family-name" error={formErrors.lastName} />
-                    <FormInput label="Business name" name="businessName" value={formData.businessName} onChange={handleFieldChange} required autoComplete="organization" error={formErrors.businessName} />
+                    <FormInput label="Company / Organisation (optional)" name="businessName" value={formData.businessName} onChange={handleFieldChange} autoComplete="organization" error={formErrors.businessName} />
                     <FormInput label="Email" name="email" type="email" inputMode="email" value={formData.email} onChange={handleFieldChange} placeholder="you@company.com" required autoComplete="email" error={formErrors.email} />
-                    <FormInput label="Phone / WhatsApp" name="phone" type="tel" inputMode="tel" value={formData.phone} onChange={handleFieldChange} placeholder="+254…" required autoComplete="tel" error={formErrors.phone} />
-                    <FormInput label="Website (optional)" name="website" type="url" inputMode="url" value={formData.website} onChange={handleFieldChange} placeholder="https://" autoComplete="url" error={formErrors.website} />
+                    <FormInput label="Phone (optional)" name="phone" type="tel" inputMode="tel" value={formData.phone} onChange={handleFieldChange} placeholder="+254…" autoComplete="tel" error={formErrors.phone} />
                   </div>
 
                   <div className="mt-6">
                     <SingleChoiceCards
-                      label="What would you like to focus on?"
+                      label="What would you like to discuss? (optional)"
                       name="discussionTopic"
                       value={formData.discussionTopic}
                       onSelect={(value) => {
@@ -435,22 +450,7 @@ export function BookingFlow({ context }: { context: ReactNode }) {
                         setFormErrors((prev) => ({ ...prev, discussionTopic: "" }));
                       }}
                       options={[...DISCUSSION_TOPICS]}
-                      required
-                      error={formErrors.discussionTopic}
                       columns={3}
-                    />
-                  </div>
-
-                  <div className="mt-6">
-                    <FormTextarea
-                      label="What's the most important thing to discuss?"
-                      name="priority"
-                      value={formData.priority}
-                      onChange={handleFieldChange}
-                      placeholder="For example: enquiries come in on WhatsApp, but follow-up is inconsistent."
-                      required
-                      rows={3}
-                      error={formErrors.priority}
                     />
                   </div>
 
@@ -469,10 +469,10 @@ export function BookingFlow({ context }: { context: ReactNode }) {
                     <SummaryRow label="When" value={`${selectedLabel} · ${formatTime12h(selectedTime)} EAT`} action={{ label: "Change", onClick: () => goToStep(0) }} />
                     {localTime ? <SummaryRow label="Your time" value={localTime.replace(/ your time/, "")} /> : null}
                     <SummaryRow label="Name" value={`${formData.firstName} ${formData.lastName}`.trim()} action={{ label: "Edit", onClick: () => goToStep(1) }} />
-                    <SummaryRow label="Business" value={formData.businessName} />
+                    {formData.businessName ? <SummaryRow label="Company / Organisation" value={formData.businessName} /> : null}
                     <SummaryRow label="Email" value={formData.email} />
-                    <SummaryRow label="Phone" value={formData.phone} />
-                    <SummaryRow label="Focus" value={formData.discussionTopic} />
+                    {formData.phone ? <SummaryRow label="Phone" value={formData.phone} /> : null}
+                    {formData.discussionTopic ? <SummaryRow label="Discuss" value={formData.discussionTopic} /> : null}
                   </dl>
 
                   {submitError ? (
@@ -508,7 +508,6 @@ export function BookingFlow({ context }: { context: ReactNode }) {
             </>
           )}
         </div>
-      </div>
     </div>
   );
 }

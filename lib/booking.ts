@@ -102,11 +102,7 @@ export async function submitConsultationBooking(
   const missing: string[] = [];
   if (!firstName) missing.push("first name");
   if (!lastName) missing.push("last name");
-  if (!businessName) missing.push("business name");
   if (!email) missing.push("email");
-  if (!phone) missing.push("phone number");
-  if (!discussionTopic) missing.push("discussion topic");
-  if (!priority) missing.push("current priority");
   if (!date) missing.push("date");
   if (!time) missing.push("time");
 
@@ -122,7 +118,7 @@ export async function submitConsultationBooking(
     return { success: false, error: "Please enter a valid email address.", status: 400 };
   }
 
-  if (!PHONE_REGEX.test(phone)) {
+  if (phone && !PHONE_REGEX.test(phone)) {
     return { success: false, error: "Please enter a valid phone number.", status: 400 };
   }
 
@@ -134,7 +130,7 @@ export async function submitConsultationBooking(
     };
   }
 
-  if (!DISCUSSION_TOPICS.includes(discussionTopic as (typeof DISCUSSION_TOPICS)[number])) {
+  if (discussionTopic && !DISCUSSION_TOPICS.includes(discussionTopic as (typeof DISCUSSION_TOPICS)[number])) {
     return { success: false, error: "Please select a valid discussion topic.", status: 400 };
   }
 
@@ -152,12 +148,14 @@ export async function submitConsultationBooking(
     return { success: false, error: "Invalid date.", status: 400 };
   }
 
-  const additionalFields: Record<string, string> = {
-    "Business Name": businessName,
-    "What would you like to discuss?":
-      ZOHO_DISCUSSION_TOPIC_OPTIONS[discussionTopic as (typeof DISCUSSION_TOPICS)[number]],
-    "Tell us briefly about your current priority": priority,
-  };
+  const additionalFields: Record<string, string> = {};
+
+  if (businessName) additionalFields["Business Name"] = businessName;
+  if (discussionTopic) {
+    additionalFields["What would you like to discuss?"] =
+      ZOHO_DISCUSSION_TOPIC_OPTIONS[discussionTopic as (typeof DISCUSSION_TOPICS)[number]];
+  }
+  if (priority) additionalFields["Tell us briefly about your current priority"] = priority;
 
   if (website) {
     additionalFields.Website = website;
@@ -183,9 +181,9 @@ export async function submitConsultationBooking(
     customer: {
       name: `${firstName} ${lastName}`.trim(),
       email,
-      phone_number: phone,
+      ...(phone ? { phone_number: phone } : {}),
     },
-    additionalFields,
+    additionalFields: Object.keys(additionalFields).length > 0 ? additionalFields : undefined,
   });
 
   if (!result.ok) {

@@ -18,7 +18,7 @@ import { faqPageJsonLd, webPageJsonLd } from "@/lib/structured-data";
 
 const TITLE = "Contact: Start a Conversation";
 const DESCRIPTION =
-  "Tell NairobiX what is slowing growth or what you are trying to build. Find your growth leak, start a conversation, or send a general enquiry.";
+  "Tell NairobiX what is slowing growth or what you are trying to build. Unlock your growth, start a conversation, or send a general enquiry.";
 
 export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: "/contact" });
 
@@ -29,10 +29,10 @@ const PATHS = [
   {
     number: "01",
     kind: "Recommended first step",
-    title: "Business Growth Assessment",
-    forWho: "For businesses that want to understand where growth is getting stuck.",
-    what: "A structured set of questions about how your business acquires, converts and operates, reviewed by the team to identify what to address first.",
-    cta: "Find Your Growth Leak",
+    title: "Unlock Your Growth",
+    forWho: "For businesses that want to clarify priorities and explore practical improvements.",
+    what: "A short set of questions about your business, priorities and biggest challenge, reviewed by the team to identify appropriate next steps.",
+    cta: "Unlock Your Growth",
     href: "/business-growth-audit",
     primary: true,
   },
@@ -75,16 +75,28 @@ export default function ContactPage() {
       <main id="main-content" className="bg-[#070707] text-white">
         {/* 01 — Hero */}
         <section className="relative isolate overflow-hidden border-b border-white/10 [--section-bg:#070707]">
-          <Container className="grid gap-10 py-14 sm:py-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-stretch lg:gap-16 lg:py-24">
-            <div>
+          <div className="pointer-events-none absolute inset-0">
+            <Image
+              src="/images/photography/contact page S2.jpg"
+              alt="A team shares ideas around a table during a business meeting."
+              fill
+              loading="eager"
+              sizes="100vw"
+              className="object-cover object-[72%_center] brightness-[0.68] saturate-[0.82] sm:object-[58%_center] lg:object-[center_46%]"
+            />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#070707]/95 via-[#070707]/78 to-[#070707]/25 sm:from-[#070707] sm:via-[#070707]/86 sm:to-[#070707]/42" />
+            <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#070707]/95 via-[#070707]/10 to-[#070707]/10 sm:from-[#070707] sm:via-[#070707]/20 sm:to-[#070707]/40" />
+            <div aria-hidden="true" className="absolute inset-0 opacity-[0.05] mix-blend-overlay" style={{ backgroundImage: `url("${GRAIN_DATA_URI}")` }} />
+          </div>
+          <Container className="relative z-10 py-14 sm:py-20 lg:py-24">
+            <div className="max-w-2xl">
               <Eyebrow>NAIROBIX · CONTACT</Eyebrow>
               <Heading as="h1" variant="display-lg" className="mt-5 max-w-2xl">
-                Tell us what you&apos;re trying to build.
+                Let&apos;s talk.
               </Heading>
               <p className="mt-6 max-w-xl text-lg leading-8 text-[var(--text-secondary)]">
-                Whether growth is slowing, systems are becoming difficult to manage, or you know something needs to
-                change but are not sure where to start, give us the context. We&apos;ll help identify the appropriate
-                next step.
+                Have a question or enquiry?<br />
+                Whether you&apos;d like more information about NairobiX, discuss a potential collaboration, or simply get in touch, send us a message.
               </p>
               <dl className="mt-12 grid max-w-xl gap-6 border-t border-white/10 pt-6 sm:grid-cols-2">
                 <div>
@@ -100,19 +112,6 @@ export default function ContactPage() {
                   <dd className="mt-2 text-base font-medium text-white">Nairobi, Kenya</dd>
                 </div>
               </dl>
-            </div>
-            <div className="relative aspect-[16/10] overflow-hidden rounded-[var(--radius-image)] bg-white/[0.03] lg:aspect-auto lg:min-h-[420px]">
-              <Image
-                src="/images/photography/pexels-cottonbro-8453801.jpg"
-                alt="A quiet, light-filled office with desks and monitors behind a glass wall."
-                fill
-                preload
-                sizes="(min-width: 1024px) 520px, 100vw"
-                className="object-cover grayscale-[30%]"
-              />
-              <div className="absolute inset-0 bg-[#070707]/25" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#070707]/70 via-transparent to-transparent" />
-              <div className="absolute inset-0 opacity-[0.05] mix-blend-overlay" style={{ backgroundImage: `url("${GRAIN_DATA_URI}")` }} />
             </div>
           </Container>
         </section>
@@ -166,8 +165,7 @@ export default function ContactPage() {
                 Send us a message.
               </Heading>
               <p className="mt-5 text-base leading-7 text-[var(--text-secondary)]">
-                A few details and a little context are enough. If your question is really about growth, the
-                Assessment will give the team much more to work with.
+                A few details and a little context are enough. If your question is about growth priorities or a business challenge, Unlock Your Growth gives the team useful context.
               </p>
               <div className="mt-10">
                 <p className={`${LABEL} text-white/50`}>What happens next</p>
@@ -203,7 +201,7 @@ export default function ContactPage() {
                 </div>
               </dl>
             </div>
-            <div className="border border-white/10 bg-[#0c0d0e] p-6 sm:p-8 lg:p-10">
+            <div className="border border-white/10 bg-[#171513] p-6 sm:p-8 lg:p-10">
               <ContactForm />
             </div>
           </div>
@@ -227,7 +225,7 @@ export default function ContactPage() {
                   href="/business-growth-audit"
                   className="group mt-2 inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-primary)] hover:text-white"
                 >
-                  Find Your Growth Leak
+                  Unlock Your Growth
                   <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
                 </Link>
               </div>

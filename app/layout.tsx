@@ -39,6 +39,7 @@ export const metadata: Metadata = {
     url: SITE_URL,
     siteName: "NairobiX",
     type: "website",
+    locale: "en_KE",
   },
   twitter: {
     card: "summary_large_image",

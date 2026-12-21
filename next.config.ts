@@ -10,29 +10,36 @@ const nextConfig: NextConfig = {
   // articles. Each retired URL points to the article that now covers its
   // subject, so existing links and search results keep working.
   async redirects() {
-    return [
+    const insightRedirects = [
       ["how-to-stop-losing-leads-through-whatsapp", "whatsapp-is-not-a-crm"],
       ["zoho-crm-implementation-kenyan-businesses", "crm-vs-spreadsheet-vs-whatsapp"],
       ["automate-lead-follow-up-without-losing-personal-touch", "what-to-automate-first"],
       ["practical-ai-automation-kenyan-smes", "ai-in-a-small-business"],
       ["nairobi-businesses-outgrowing-referral-only-growth", "marketing-sales-crm-one-system"],
     ]
-      .map(([from, to]) => ({ source: `/insights/${from}`, destination: `/insights/${to}`, permanent: true }))
-      .concat(
-        // The first three industry scenarios were replaced by fuller concept
-        // case studies; each old URL points to the case covering its industry.
-        [
-          ["patient-growth-experience-system", "clinic-ai-assisted-front-desk"],
-          ["lead-generation-sales-system", "real-estate-lead-to-sales-system"],
-          ["customer-acquisition-retention-system", "venue-enquiry-to-event-automation"],
-        ].map(([from, to]) => ({ source: `/case-studies/${from}`, destination: `/case-studies/${to}`, permanent: true })),
-        // The legal pages moved to descriptive URLs alongside the new Cookie Policy.
-        [
-          { source: "/privacy", destination: "/privacy-policy", permanent: true },
-          { source: "/terms", destination: "/terms-of-service", permanent: true },
-        ],
-        [{ source: "/solutions", destination: "/growth-systems", permanent: true }],
-      );
+      .map(([from, to]) => ({ source: `/insights/${from}`, destination: `/insights/${to}`, permanent: true }));
+
+    // The first three industry scenarios were replaced by fuller concept
+    // case studies; each old URL points to the case covering its industry.
+    const caseStudyRedirects = [
+      ["patient-growth-experience-system", "clinic-ai-assisted-front-desk"],
+      ["lead-generation-sales-system", "real-estate-lead-to-sales-system"],
+      ["customer-acquisition-retention-system", "venue-enquiry-to-event-automation"],
+    ].map(([from, to]) => ({ source: `/case-studies/${from}`, destination: `/case-studies/${to}`, permanent: true }));
+
+    return [
+      ...insightRedirects,
+      ...caseStudyRedirects,
+      { source: "/privacy", destination: "/privacy-policy", permanent: true },
+      { source: "/terms", destination: "/terms-of-service", permanent: true },
+      { source: "/solutions", destination: "/growth-systems", permanent: true },
+      {
+        source: "/:path*",
+        destination: "https://www.nairobix.com/:path*",
+        permanent: true,
+        has: [{ type: "host" as const, value: "nairobix.com" }],
+      },
+    ];
   },
 };
 

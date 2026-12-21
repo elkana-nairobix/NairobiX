@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -38,8 +39,20 @@ export default function CaseStudiesPage() {
       <SiteHeader />
       <main id="main-content" className="bg-[#070707] text-white">
         {/* Hero */}
-        <Section tone="clear" spacing="hero" className="border-b border-white/10">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end lg:gap-20">
+        <Section tone="clear" spacing="hero" className="relative isolate overflow-hidden border-b border-white/10">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            <Image
+              src="/images/photography/case studies page S1.jpg"
+              alt=""
+              fill
+              preload
+              sizes="100vw"
+              className="object-cover object-[center_42%] brightness-[0.72] saturate-[0.82]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#060606]/95 via-[#060606]/82 to-[#060606]/48" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#060606] via-[#060606]/10 to-[#060606]/25" />
+          </div>
+          <div className="relative z-10 grid gap-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-end lg:gap-20">
             <div>
               <Eyebrow>CASE STUDIES</Eyebrow>
               <Heading as="h1" variant="display-lg" className="mt-5 max-w-3xl">
@@ -53,7 +66,7 @@ export default function CaseStudiesPage() {
                 We don&apos;t just show what we make. <span className="text-white/55">We show how we think.</span>
               </p>
             </div>
-            <ConceptDisclosure />
+            <ConceptDisclosure className="border-white/10 bg-[#070707]/55 py-4 pl-5 pr-5 backdrop-blur-sm" />
           </div>
         </Section>
 
@@ -159,7 +172,7 @@ export default function CaseStudiesPage() {
             </p>
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
               <Button href="/business-growth-audit" variant="primary">
-                Find Your Growth Leak →
+                Unlock Your Growth
               </Button>
               <Button href={BOOKING_URL} variant="secondary">
                 Talk to Us →

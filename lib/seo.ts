@@ -5,7 +5,7 @@ export const SITE_URL = "https://www.nairobix.com";
 
 export const HOME_TITLE = "NairobiX | Growth & Digital Transformation Partner";
 export const HOME_DESCRIPTION =
-  "NairobiX connects marketing, sales, CRM and technology into one growth system that reveals missed opportunities and builds what comes next.";
+  "NairobiX unifies growth strategy, marketing, sales, CRM, automation and digital solutions into measurable systems for ambitious businesses.";
 
 /**
  * A page's own `openGraph` object replaces the root layout's file-convention
@@ -14,12 +14,22 @@ export const HOME_DESCRIPTION =
  * built via `pageMetadata`/`homeMetadata` re-declares the same OG image here
  * instead, so it's included everywhere.
  */
-const OG_IMAGE = {
-  url: "/opengraph-image",
-  width: 1200,
-  height: 630,
-  alt: "NairobiX — Growth and Digital Transformation Partner",
-};
+function pageOgImage(path: string) {
+  let route = "/opengraph-image";
+  if (path === "/about") route = "/about/opengraph-image";
+  else if (path === "/growth-systems" || path.startsWith("/solutions")) route = "/growth-systems/opengraph-image";
+  else if (path === "/industries" || path.startsWith("/industries/")) route = "/industries/opengraph-image";
+  else if (path === "/case-studies" || path.startsWith("/case-studies/")) route = "/case-studies/opengraph-image";
+  else if (path === "/insights" || path.startsWith("/insights/")) route = "/insights/opengraph-image";
+  else if (path === "/contact") route = "/contact/opengraph-image";
+
+  return {
+    url: `${SITE_URL}${route}`,
+    width: 1200,
+    height: 630,
+    alt: path === "/" ? "NairobiX — Growth and Digital Transformation Partner" : `NairobiX — ${path.replace(/^\/|\/$/g, "").replaceAll("-", " ")}`,
+  };
+}
 
 /** Homepage metadata is a special case: its title is already the full, absolute
  * string (not run through the root layout's "%s | NairobiX" template), so it's
@@ -35,13 +45,13 @@ export function homeMetadata(): Metadata {
       url: SITE_URL,
       siteName: SITE_NAME,
       type: "website",
-      images: [OG_IMAGE],
+      images: [pageOgImage("/")],
     },
     twitter: {
       card: "summary_large_image",
       title: HOME_TITLE,
       description: HOME_DESCRIPTION,
-      images: [OG_IMAGE.url],
+      images: [pageOgImage("/").url],
     },
   };
 }
@@ -81,6 +91,7 @@ export function pageMetadata({
   const url = path === "/" ? SITE_URL : `${SITE_URL}${path}`;
   const fullTitle = `${title} | ${SITE_NAME}`;
   description = clampDescription(description);
+  const ogImage = pageOgImage(path);
 
   return {
     title,
@@ -92,13 +103,13 @@ export function pageMetadata({
       url,
       siteName: SITE_NAME,
       type: "website",
-      images: [OG_IMAGE],
+      images: [ogImage],
     },
     twitter: {
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: [OG_IMAGE.url],
+      images: [ogImage.url],
     },
   };
 }

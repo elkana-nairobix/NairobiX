@@ -111,7 +111,7 @@ export default async function SolutionDetailPage({ params }: { params: Promise<{
                 </ul>
                 <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:gap-4">
                   <Button href="/business-growth-audit" variant="primary">
-                    Find Your Growth Leak →
+                    Unlock Your Growth
                   </Button>
                   <Button href={BOOKING_URL} variant="secondary">
                     Talk to Us →
@@ -292,7 +292,7 @@ export default async function SolutionDetailPage({ params }: { params: Promise<{
             </p>
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
               <Button href="/business-growth-audit" variant="primary">
-                Find Your Growth Leak →
+                Unlock Your Growth
               </Button>
               <Button href={BOOKING_URL} variant="secondary">
                 Talk to Us →

@@ -10,6 +10,11 @@ export const NAV_ITEMS = [
   { label: "Contact", href: "/contact" },
 ];
 
+export const OUR_WORK_ITEMS = [
+  { label: "Case Studies", href: "/case-studies", description: "Illustrative business systems and the thinking behind them." },
+  { label: "Insights", href: "/insights", description: "Practical guidance on growth, CRM, automation and AI." },
+];
+
 export const FOOTER_LINKS = {
   solutions: [
     { label: "Digital Marketing", href: "/solutions/digital-marketing" },
@@ -28,8 +33,9 @@ export const FOOTER_LINKS = {
     { label: "Contact", href: "/contact" },
   ],
   start: [
-    { label: "Find Your Growth Leak", href: "/business-growth-audit", external: false },
+    { label: "Unlock Your Growth", href: "/business-growth-audit", external: false },
     { label: "Talk to Us", href: BOOKING_URL, external: false },
+    { label: "Workspace", href: "https://portal.nairobix.com", external: true },
     { label: "Talk to Nia", href: "#", external: false, chat: true },
   ],
 };
@@ -123,7 +129,7 @@ export const SOLUTION_CATEGORIES: { id: string; title: string; intro: string; it
           "Improve online visibility",
           "Make marketing more measurable",
         ],
-        cta: "Find Your Growth Leak →",
+        cta: "Unlock Your Growth",
         href: "/business-growth-audit",
         image: "/images/photography/nairobi-skyline.webp",
         imageAlt: "The Nairobi city skyline under a bright midday sky.",
@@ -213,7 +219,7 @@ export const SOLUTION_CATEGORIES: { id: string; title: string; intro: string; it
           "Improve marketing and sales performance",
           "Make better decisions with data",
         ],
-        cta: "Find Your Growth Leak →",
+        cta: "Unlock Your Growth",
         href: "/business-growth-audit",
         image: "/images/photography/acquire-grow.webp",
         imageAlt: "A concrete staircase leading upward toward daylight.",
@@ -305,7 +311,7 @@ export const SOLUTION_CATEGORIES: { id: string; title: string; intro: string; it
           "Organize the sales pipeline",
           "Build a more predictable sales process",
         ],
-        cta: "Find Your Growth Leak →",
+        cta: "Unlock Your Growth",
         href: "/business-growth-audit",
         image: "/images/photography/convert-scale.webp",
         imageAlt: "Colleagues reviewing notes together at a wooden table.",
@@ -392,7 +398,7 @@ export const SOLUTION_CATEGORIES: { id: string; title: string; intro: string; it
           "Automate follow-ups",
           "Improve operational efficiency",
         ],
-        cta: "Find Your Growth Leak →",
+        cta: "Unlock Your Growth",
         href: "/business-growth-audit",
         image: "/images/photography/operations-workflow.webp",
         imageAlt: "A team member working on a laptop at a standing desk inside an organized operations facility.",
@@ -483,7 +489,7 @@ export const SOLUTION_CATEGORIES: { id: string; title: string; intro: string; it
           "Improve customer support",
           "Increase productivity",
         ],
-        cta: "Find Your Growth Leak →",
+        cta: "Unlock Your Growth",
         href: "/business-growth-audit",
         image: "/images/photography/modern-office.webp",
         imageAlt: "A sunlit modern office with people working quietly in the background.",
@@ -568,7 +574,7 @@ export const SOLUTION_CATEGORIES: { id: string; title: string; intro: string; it
           "Create digital platforms",
           "Turn a website into a business tool",
         ],
-        cta: "Find Your Growth Leak →",
+        cta: "Unlock Your Growth",
         href: "/business-growth-audit",
         image: "/images/photography/digital-payment.webp",
         imageAlt: "Two people exchanging phones to complete a digital payment at a retail counter.",
@@ -796,24 +802,24 @@ export const TECHNOLOGY_PREVIEW: TechnologyItem[] = [
 // and Nia's knowledge base still read them.
 export const HOME_PROCESS = [
   {
-    step: "Understand",
+    step: "Share",
     description:
-      "We examine your acquisition, sales, systems and operations to identify what's limiting growth and where the strongest opportunities exist.",
+      "Start with the Business Growth Assessment — a structured view of your goals, acquisition, sales, systems and current challenges.",
+  },
+  {
+    step: "Review",
+    description:
+      "NairobiX identifies the strongest opportunities and reviews them with you in plain terms before anything begins.",
   },
   {
     step: "Build",
     description:
-      "We design and implement the systems, digital assets and strategies your business needs — sized to its current stage.",
-  },
-  {
-    step: "Connect",
-    description:
-      "We connect marketing, sales, customer experience and operations so information and follow-up move between them.",
+      "We design and connect the systems, digital assets and strategies your business needs — sized to its current stage.",
   },
   {
     step: "Optimize",
     description:
-      "We track what the system produces, identify where performance is weakest and refine it as the business grows.",
+      "We review performance, strengthen weak handoffs and refine the system as the business learns.",
   },
 ];
 
@@ -964,23 +970,23 @@ export const GROWTH_MINDSET_FLOW: GrowthStage[] = [
 export const ENGAGEMENT_PROCESS = [
   {
     number: "01",
-    title: "Share your business",
-    description: "Submit the Business Growth Assessment — a structured look at your goals, challenges and current systems.",
+    title: "Share",
+    description: "Start with the Business Growth Assessment — a structured view of goals, acquisition, sales, systems and current challenges.",
   },
   {
     number: "02",
-    title: "NairobiX reviews it",
-    description: "We review your responses against your industry and growth stage to identify the highest-impact opportunities.",
+    title: "Review",
+    description: "NairobiX identifies the strongest opportunities and reviews them with you in plain terms before anything begins.",
   },
   {
     number: "03",
-    title: "You get a clear plan",
-    description: "You receive the priorities and proposed approach in plain terms, with room to ask questions before anything begins.",
+    title: "Build",
+    description: "We design and connect the systems, digital assets and strategies your business needs — sized to its current stage.",
   },
   {
     number: "04",
-    title: "We build and connect",
-    description: "Implementation begins across the agreed systems, with performance reviewed and refined as the engagement continues.",
+    title: "Optimize",
+    description: "We review performance, strengthen weak handoffs and refine the system as the business learns.",
   },
 ];
 

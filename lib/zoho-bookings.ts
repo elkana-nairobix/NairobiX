@@ -194,7 +194,7 @@ async function zohoBookingsPost<T>(
 export type ZohoBookingsCustomerDetails = {
   name: string;
   email: string;
-  phone_number: string;
+  phone_number?: string;
 };
 
 type ZohoBookingsAppointmentReturnValue = {

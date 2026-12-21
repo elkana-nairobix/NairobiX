@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { BusinessGrowthAuditForm } from "@/components/forms/business-growth-audit-form";
+import { UnlockGrowthForm } from "@/components/forms/unlock-growth-form";
 import { JsonLd } from "@/components/JsonLd";
 import { pageMetadata } from "@/lib/seo";
 import { webPageJsonLd } from "@/lib/structured-data";
 
-const TITLE = "Business Growth Assessment";
+const TITLE = "Unlock Your Growth";
 const DESCRIPTION =
-  "A short diagnostic of how your business attracts, converts and serves customers — so NairobiX can identify what's worth reviewing and the most practical next step.";
+  "Tell NairobiX about your business priorities and biggest growth challenge so the team can explore the appropriate next step.";
 
 export const metadata: Metadata = pageMetadata({
   title: TITLE,
@@ -47,7 +47,7 @@ export default function BusinessGrowthAuditPage() {
       </header>
 
       <main id="main-content" className="nx-env-blueprint min-h-[calc(100vh-4rem)] text-white [--section-bg:#09090a]">
-        <BusinessGrowthAuditForm />
+        <UnlockGrowthForm />
       </main>
 
       <footer className="border-t border-white/10 bg-[#030304]">

@@ -229,7 +229,7 @@ export default async function InsightArticlePage({ params }: { params: Promise<{
                       href="/business-growth-audit"
                       className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-primary)] hover:text-white"
                     >
-                      Find Your Growth Leak <span aria-hidden="true">→</span>
+                      Unlock Your Growth <span aria-hidden="true">→</span>
                     </Link>
                   </div>
                 </div>

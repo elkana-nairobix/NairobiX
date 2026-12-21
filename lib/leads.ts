@@ -95,6 +95,18 @@ export function formatAttribution(raw: unknown): string {
 }
 
 function mapLeadPayload(formType: string, data: Record<string, unknown>) {
+  const submittedAt = typeof data.SubmittedAt === "string" && data.SubmittedAt.trim()
+    ? data.SubmittedAt.trim()
+    : new Date().toISOString();
+  const leadReference = sanitizeString(data.Lead_Reference);
+  const sourcePage = sanitizeString(data.Source_Page);
+  const descriptionContext = [
+    sanitizeString(data.Description),
+    leadReference ? `Lead reference: ${leadReference}` : "",
+    `Submission timestamp: ${submittedAt}`,
+    sourcePage ? `Source page: ${sourcePage}` : "",
+  ].filter(Boolean).join("\n");
+
   const base: Record<string, string | string[] | undefined> = {
     First_Name: sanitizeString(data.First_Name),
     Last_Name: sanitizeString(data.Last_Name),
@@ -105,7 +117,7 @@ function mapLeadPayload(formType: string, data: Record<string, unknown>) {
     City: sanitizeString(data.City),
     Country: sanitizeString(data.Country),
     Industry: sanitizeString(data.Industry),
-    Description: `${sanitizeString(data.Description)}${formatAttribution(data.Attribution)}`.trim(),
+    Description: `${descriptionContext}${formatAttribution(data.Attribution)}`.trim(),
     Growth_Goal: sanitizeString(data.Growth_Goal),
     Business_Challenge: sanitizeString(data.Business_Challenge),
 
@@ -164,8 +176,9 @@ function mapLeadPayload(formType: string, data: Record<string, unknown>) {
     return {
       ...base,
       Growth_Audit_Status: "New",
-      Lead_Type: "Business Growth Audit",
+      Lead_Type: "Growth Assessment",
       Lead_Source: "Business Opportunity",
+      Growth_Goal: "I need guidance",
       Rating: "Active",
       Trial_Eligibility: "Not Assessed",
     };
@@ -193,6 +206,15 @@ function mapLeadPayload(formType: string, data: Record<string, unknown>) {
     };
   }
 
+  if (formType === "contact") {
+    return {
+      ...base,
+      Lead_Type: "General Enquiry",
+      Lead_Source: "General Inquiry",
+      Rating: "Active",
+    };
+  }
+
   return {
     ...base,
     Lead_Type: "Website Inquiry",
@@ -205,21 +227,12 @@ function getValidationRules(formType: string) {
   switch (formType) {
     case "business-growth-audit":
       return {
-        required: [
-          "First_Name",
-          "Last_Name",
-          "Company",
-          "Industry",
-          "Email",
-          "Phone",
-          "City",
-          "Country",
-          "Growth_Goal",
-          "Business_Challenge",
-          "Current_Marketing_Channels",
-          "Desired_Timeline",
-          "Investment_Readiness",
-        ],
+        required: ["First_Name", "Company", "Industry", "Email", "GrowthPriorities"],
+      };
+
+    case "contact":
+      return {
+        required: ["First_Name", "Email", "Description"],
       };
 
     case "request-solution":
@@ -292,6 +305,11 @@ function validateForm(formType: string, data: Record<string, unknown>) {
   }
 
   if (formType === "business-growth-audit") {
+    const priorities = Array.isArray(data.GrowthPriorities) ? data.GrowthPriorities : [];
+    if (priorities.length > 3) {
+      return { valid: false, error: "Please select no more than three growth priorities." };
+    }
+
     const channels = Array.isArray(data.Current_Marketing_Channels)
       ? data.Current_Marketing_Channels
       : [data.Current_Marketing_Channels];

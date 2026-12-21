@@ -1,8 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import type { ComponentType } from "react";
-import { ClipboardList, TrendingUp, Mail } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { Faq } from "@/components/faq";
@@ -13,13 +11,11 @@ import { Heading } from "@/components/ui/Heading";
 import { Button } from "@/components/ui/Button";
 import { ImageFrame, GRAIN_DATA_URI } from "@/components/ui/ImageFrame";
 import { CTASection } from "@/components/ui/CTASection";
-import { NiaMark } from "@/components/nia/NiaMark";
 import { JsonLd } from "@/components/JsonLd";
 import { HeroSystem } from "@/components/home/HeroSystem";
 import { CapabilitySystem } from "@/components/home/CapabilitySystem";
 import { GrowthBreakdown } from "@/components/home/GrowthBreakdown";
 import { TechnologyMatrix } from "@/components/home/TechnologyMatrix";
-import { GrowthSystemOverview } from "@/components/home/GrowthSystemOverview";
 import { ScenarioShowcase } from "@/components/home/ScenarioShowcase";
 import { SolutionPathways } from "@/components/home/SolutionPathways";
 import { ProcessLine } from "@/components/home/ProcessLine";
@@ -28,7 +24,6 @@ import { InsightsPreview } from "@/components/home/InsightsPreview";
 import { AssessmentStages } from "@/components/home/AssessmentStages";
 import { CtaSystemLine } from "@/components/home/CtaSystemLine";
 import { INSIGHTS } from "@/lib/insights";
-import { PortalPreview } from "@/components/solutions/PortalPreview";
 import { IndustryStrip } from "@/components/industries/IndustryStrip";
 import { Reveal } from "@/components/ui/Reveal";
 import { NiaSectionCue } from "@/components/nia/NiaSectionCue";
@@ -43,41 +38,11 @@ import {
   WHAT_WE_DO,
   CONNECTED_CAPABILITIES,
   PROBLEMS_WE_SOLVE,
-  CONNECTED_GROWTH_FLOW,
-  ENGAGEMENT_PROCESS,
   PROBLEM_BREAK_POINTS,
   TECHNOLOGY_PREVIEW,
   HOME_PROCESS,
   HOME_WHY_NAIROBIX,
-  CLIENT_WORKSPACE,
-  WORKSPACE_FEATURES,
 } from "@/lib/site-data";
-
-const WORKSPACE_FEATURE_ICONS: Record<string, ComponentType<{ className?: string }>> = {
-  visibility: ClipboardList,
-  reporting: TrendingUp,
-  communication: Mail,
-  nia: NiaMark,
-};
-
-// A homepage-only illustrative snapshot of the real NairobiX workspace UI —
-// rendered with the same PortalPreview component used on solution pages, so
-// the "infrastructure behind the service" claim is shown, not just described.
-const HOME_WORKSPACE_PREVIEW = {
-  title: "Growth Workspace",
-  caption: "Preview of the NairobiX client workspace",
-  metrics: [
-    { label: "Growth Visibility", direction: "up" as const },
-    { label: "Manual Follow-up", direction: "down" as const },
-    { label: "Reporting Effort", direction: "down" as const },
-  ],
-  rows: [
-    { label: "Active Projects", status: "3 in progress" },
-    { label: "Deliverables", status: "On track" },
-    { label: "Growth Reports", status: "Updated weekly" },
-    { label: "Open Requests", status: "2 pending" },
-  ],
-};
 
 const GROWTH_MAP_PIECES = [
   { label: "Marketing", x: 6, y: 10 },
@@ -97,7 +62,7 @@ export default function HomePage() {
       <JsonLd data={webPageJsonLd({ name: HOME_TITLE, description: HOME_DESCRIPTION, path: "/" })} />
       <JsonLd data={faqPageJsonLd(FAQS.slice(0, 5))} />
       <SiteHeader />
-      <main className="bg-[#121212] text-white">
+      <main id="main-content" className="bg-[#121212] text-white">
         {/* 1. Hero */}
         <section data-nia-hide-launcher className="relative isolate overflow-hidden border-b border-white/10">
           <div className="absolute inset-0">
@@ -107,7 +72,7 @@ export default function HomePage() {
               fill
               preload
               sizes="100vw"
-              className="object-cover object-[center_56%]"
+              className="homepage-hero-photo object-cover object-[center_56%]"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#030304] via-[#030304]/70 to-[#030304]/20" />
             <div className="absolute inset-0 bg-gradient-to-r from-[#030304] via-[#030304]/50 to-transparent" />
@@ -146,7 +111,7 @@ export default function HomePage() {
                   style={{ animationDelay: "600ms" }}
                 >
                   <Button href="/business-growth-audit" variant="primary" className="min-h-12">
-                    Find Your Growth Leak →
+                    Unlock Your Growth
                   </Button>
                   <Button href={BOOKING_URL} variant="secondary" className="min-h-12">
                     Talk to Us →
@@ -256,10 +221,10 @@ export default function HomePage() {
             <div className="mb-10 max-w-2xl sm:mb-12">
               <Eyebrow>GROWTH SYSTEMS</Eyebrow>
               <Heading variant="display-md" className="mt-4">
-                Growth gains momentum when its moving parts work together.
+                Growth gains momentum when the right parts work together.
               </Heading>
               <p className="mt-4 text-lg leading-8 text-[var(--text-secondary)]">
-                Six capabilities, connected around the way your business grows.
+                Three growth pathways. Six connected capabilities.
               </p>
             </div>
           </Reveal>
@@ -299,26 +264,6 @@ export default function HomePage() {
           </Reveal>
           <Reveal delay={120}>
             <IndustryStrip linkBase="/industries" />
-          </Reveal>
-        </Section>
-
-        {/* 05 — Compact growth system summary */}
-        <Section tone="flow" border="top" seam="signal" spacing="compact">
-          <Reveal>
-            <div className="max-w-2xl">
-              <Eyebrow>THE NAIROBIX GROWTH SYSTEM</Eyebrow>
-              <Heading variant="display-md" className="mt-4">
-                One growth journey. Every handoff connected.
-              </Heading>
-              <p className="mt-4 text-base leading-7 text-[var(--text-secondary)]">
-                From strategy through measurement, each stage informs the next.
-              </p>
-            </div>
-          </Reveal>
-          <Reveal delay={120}>
-            <div className="mt-8">
-              <GrowthSystemOverview stages={CONNECTED_GROWTH_FLOW} />
-            </div>
           </Reveal>
         </Section>
 
@@ -367,15 +312,26 @@ export default function HomePage() {
         <Section tone="blueprint" border="top">
           <Reveal>
             <div className="max-w-2xl">
-              <Eyebrow>HOW NAIROBIX WORKS</Eyebrow>
+              <Eyebrow>HOW NAIROBIX ENGAGES</Eyebrow>
               <Heading variant="display-md" className="mt-4">
-                How the system above actually gets built.
+                One clear path from your business needs to a connected solution.
               </Heading>
+              <p className="mt-4 max-w-xl text-base leading-7 text-[var(--text-secondary)]">
+                Start with a structured review, agree on the strongest opportunities, then build and improve the system with the NairobiX team.
+              </p>
             </div>
           </Reveal>
           <Reveal delay={120}>
             <div className="mt-12 lg:mt-16">
               <ProcessLine stages={HOME_PROCESS} />
+            </div>
+            <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+              <Button href="/business-growth-audit" variant="primary">
+                Unlock Your Growth
+              </Button>
+              <Button href={BOOKING_URL} variant="secondary">
+                Talk to Us →
+              </Button>
             </div>
           </Reveal>
         </Section>
@@ -422,87 +378,6 @@ export default function HomePage() {
                 </div>
               </div>
             </Reveal>
-          </div>
-        </Section>
-
-        {/* 10 — How we work + workspace · experience (interface) */}
-        <Section tone="interface" border="top" seam="node">
-          <Reveal>
-            <div className="max-w-2xl">
-              <Eyebrow>HOW WE WORK</Eyebrow>
-              <Heading variant="display-md" className="mt-4">
-                What happens after you reach out.
-              </Heading>
-            </div>
-          </Reveal>
-          <Reveal delay={120}>
-            <ol className="mt-12 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-              {ENGAGEMENT_PROCESS.map((item) => (
-                <li key={item.number} className="border-t border-white/10 pt-5">
-                  <p className="font-mono text-xs font-semibold tracking-[0.18em] text-[var(--color-primary)]">
-                    {item.number}
-                  </p>
-                  <h3 className="mt-3 font-display text-xl font-medium tracking-tight text-white">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">{item.description}</p>
-                </li>
-              ))}
-            </ol>
-          </Reveal>
-          {/* The workspace the engagement runs in — the same PortalPreview
-              used on solution and case-study pages, set in a deeper panel. */}
-          <Reveal delay={120}>
-            <div className="mt-12 rounded-[var(--radius-card)] border border-white/10 bg-[#101112] p-6 shadow-[0_24px_60px_rgba(0,0,0,0.35)] sm:p-8 lg:mt-16 lg:p-10">
-              <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-14">
-                <div className="min-w-0">
-                  <Eyebrow>{CLIENT_WORKSPACE.eyebrow}</Eyebrow>
-                  <h3 className="mt-4 font-display text-2xl font-medium tracking-tight text-white sm:text-[1.75rem]">
-                    A system is not finished when it launches.
-                  </h3>
-                  <p className="mt-2 font-display text-xl tracking-tight text-white/60">
-                    It gets better as the business learns.
-                  </p>
-                  <p className="mt-6 max-w-[var(--max-width-prose)] text-base leading-7 text-[var(--text-secondary)]">
-                    {CLIENT_WORKSPACE.description}
-                  </p>
-                  <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6">
-                    {WORKSPACE_FEATURES.map((feature) => {
-                      const Icon = WORKSPACE_FEATURE_ICONS[feature.id];
-                      return (
-                        <div key={feature.id} className="flex items-start gap-2.5">
-                          <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)]/10 text-[var(--color-primary)]">
-                            <Icon className="h-3.5 w-3.5" />
-                          </span>
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold text-white">{feature.title}</p>
-                            <p className="mt-0.5 text-xs leading-5 text-[var(--text-secondary)]">
-                              {feature.description}
-                            </p>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-                <div className="min-w-0">
-                  <PortalPreview preview={HOME_WORKSPACE_PREVIEW} />
-                </div>
-              </div>
-            </div>
-          </Reveal>
-          <div className="mt-10 flex flex-col gap-2 text-sm sm:flex-row sm:items-center sm:gap-4">
-            <span className="text-[var(--text-tertiary)]">Prefer to talk it through first?</span>
-            <Link
-              href={BOOKING_URL}
-              className="group inline-flex items-center gap-2 font-semibold text-white/85 transition-colors duration-300 hover:text-white"
-            >
-              Talk to Us
-              <span
-                aria-hidden="true"
-                className="inline-block transition-transform duration-300 ease-out group-hover:translate-x-1.5 group-hover:text-[var(--color-primary)]"
-              >
-                →
-              </span>
-            </Link>
           </div>
         </Section>
 
@@ -559,7 +434,7 @@ export default function HomePage() {
                 </p>
                 <div className="mt-8">
                   <Button href="/business-growth-audit" variant="primary">
-                    Find Your Growth Leak →
+                    Unlock Your Growth
                   </Button>
                 </div>
                 <p className="mt-4 max-w-md text-sm leading-6 text-[var(--text-tertiary)]">
@@ -593,7 +468,7 @@ export default function HomePage() {
           detail={<CtaSystemLine />}
         >
           <Button href="/business-growth-audit" variant="primary">
-            Find Your Growth Leak →
+            Unlock Your Growth
           </Button>
           <Button href={BOOKING_URL} variant="secondary">
             Talk to Us →

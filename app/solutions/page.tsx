@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SOLUTION_CATEGORIES, ALL_SOLUTIONS, BOOKING_URL } from "@/lib/site-data";
@@ -9,7 +10,7 @@ import { Section } from "@/components/ui/Section";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Heading } from "@/components/ui/Heading";
 import { Button } from "@/components/ui/Button";
-import { ImageFrame } from "@/components/ui/ImageFrame";
+import { GRAIN_DATA_URI, ImageFrame } from "@/components/ui/ImageFrame";
 import { Reveal } from "@/components/ui/Reveal";
 import { JsonLd } from "@/components/JsonLd";
 import { pageMetadata } from "@/lib/seo";
@@ -46,22 +47,36 @@ export default function SolutionsPage() {
       <JsonLd data={serviceListJsonLd(SOLUTION_CATEGORIES)} />
       <SiteHeader />
       <main id="main-content" className="bg-[#070808] text-white">
-        {/* Hero — a business system map. */}
-        <section className="nx-env-map border-b border-white/10">
-          <Container className="pb-14 pt-20 sm:pb-16 sm:pt-24 lg:pt-28">
-            <div className="max-w-3xl">
+        {/* Hero — a real business environment, with the system promise as the copy. */}
+        <section className="relative isolate overflow-hidden border-b border-white/10">
+          <div className="absolute inset-0">
+            <Image
+              src="/images/photography/growth sytems page S1.jpg"
+              alt="A business professional studies performance charts in an office."
+              fill
+              preload
+              sizes="100vw"
+              className="growth-systems-hero-photo object-cover object-[64%_center] brightness-[0.72] saturate-[0.82]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#070808] via-[#070808]/88 to-[#070808]/28" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#070808] via-transparent to-[#070808]/25" />
+            <div
+              className="absolute inset-0 opacity-[0.05] mix-blend-overlay"
+              style={{ backgroundImage: `url("${GRAIN_DATA_URI}")` }}
+            />
+          </div>
+          <Container className="relative pb-10 pt-20 sm:pb-12 sm:pt-24 lg:pb-14 lg:pt-28">
+            <div className="max-w-2xl">
               <Eyebrow>NAIROBIX · GROWTH SYSTEMS</Eyebrow>
-              <Heading as="h1" variant="display-lg" className="mt-4">
-                NairobiX designs connected growth systems.
+              <Heading as="h1" variant="display-lg" className="mt-5">
+                Connected systems.<br className="hidden sm:block" /> Better business growth.
               </Heading>
-              <p className="mt-6 max-w-2xl text-lg leading-8 text-[var(--text-secondary)]">
-                Growth breaks down when marketing, sales, customer follow-up and reporting work in
-                separate lanes. NairobiX connects the right mix of strategy, CRM, automation, AI
-                and digital infrastructure around how your business operates.
+              <p className="mt-6 max-w-xl text-lg leading-8 text-[var(--text-secondary)]">
+                Marketing, sales, CRM, automation and digital infrastructure — brought together around how your business actually operates.
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:gap-4">
                 <Button href="/business-growth-audit" variant="primary" className="min-h-12">
-                  Find Your Growth Leak →
+                  Unlock Your Growth
                 </Button>
                 <Button href={BOOKING_URL} variant="secondary" className="min-h-12">
                   Talk to Us →
@@ -69,10 +84,7 @@ export default function SolutionsPage() {
               </div>
             </div>
 
-            {/* The three groups as nodes on the system line — each sits on
-                one of the hero's faint capability lines (centre of each
-                third of the content column). */}
-            <nav aria-label="Solution groups" className="mt-16 lg:mt-20">
+            <nav aria-label="Growth Systems capability groups" className="mt-14 lg:mt-16">
               <ol className="relative grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-0">
                 <span aria-hidden="true" className="absolute left-[16.667%] right-[16.667%] top-[3.5px] hidden h-px bg-white/15 sm:block" />
                 {SOLUTION_CATEGORIES.map((category, index) => (
@@ -133,13 +145,12 @@ export default function SolutionsPage() {
                 </div>
               </Reveal>
 
-              <div className="mt-14 space-y-16 lg:mt-16 lg:space-y-24">
-                {category.items.map((item, itemIndex) => (
+              <div className="mt-10 grid gap-5 md:grid-cols-2 lg:mt-12 lg:gap-6">
+                {category.items.map((item) => (
                   <Reveal key={item.id} delay={80}>
                     <CapabilityModule
                       item={item}
                       number={ALL_SOLUTIONS.findIndex((solution) => solution.id === item.id) + 1}
-                      imageRight={itemIndex % 2 === 1}
                     />
                   </Reveal>
                 ))}
@@ -183,7 +194,7 @@ export default function SolutionsPage() {
 
             <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
               <Button href="/business-growth-audit" variant="primary">
-                Find Your Growth Leak →
+                Unlock Your Growth
               </Button>
               <Button href={BOOKING_URL} variant="secondary">
                 Talk to Us →
@@ -202,28 +213,26 @@ export default function SolutionsPage() {
  * business problem, what NairobiX builds, outcomes, the connected path it
  * belongs to (its authored systemFlow), and the way into its full page.
  */
-function CapabilityModule({ item, number, imageRight }: { item: SolutionDetail; number: number; imageRight: boolean }) {
+function CapabilityModule({ item, number }: { item: SolutionDetail; number: number }) {
   return (
-    <article
-      className={`group grid gap-8 lg:items-stretch lg:gap-14 ${
-        imageRight ? "lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]" : "lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]"
-      }`}
-    >
+    <article className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-white/10 bg-black/15">
       <Link
         href={`/solutions/${item.id}`}
-        tabIndex={-1}
-        aria-hidden="true"
-        className={`relative block overflow-hidden rounded-[var(--radius-image)] lg:min-h-[360px] ${imageRight ? "lg:order-2" : ""}`}
+        className="relative block aspect-[16/10] overflow-hidden"
+        aria-label={`Explore ${item.title}`}
       >
-        {/* The photograph spans the full height of the module, so it anchors
-            the text beside it instead of floating in the middle. */}
-        <div className="transition-transform duration-500 ease-out group-hover:scale-[1.015] lg:absolute lg:inset-0">
-          <ImageFrame src={item.image} alt={item.imageAlt} aspect="wide" className="lg:h-full lg:aspect-auto" sizes="(min-width: 1024px) 42vw, 100vw" />
-        </div>
-        <span className="absolute left-0 top-0 h-[2px] w-16 origin-left scale-x-0 bg-[var(--color-primary)] transition-transform duration-300 ease-out group-hover:scale-x-100" />
+        <ImageFrame
+          src={item.image}
+          alt={item.imageAlt}
+          aspect="wide"
+          className="h-full rounded-none"
+          sizes="(min-width: 1024px) 34vw, (min-width: 768px) 50vw, 100vw"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#070707]/55 via-transparent to-transparent" />
+        <span className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[var(--color-primary)] transition-transform duration-300 ease-out group-hover:scale-x-100" />
       </Link>
 
-      <div className={imageRight ? "lg:order-1" : ""}>
+      <div className="flex flex-1 flex-col p-6 sm:p-7">
         <p className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.22em]">
           <span className="text-[var(--color-primary)]">{pad(number)}</span>
           <span aria-hidden="true" className="h-px w-6 bg-white/20" />
@@ -233,47 +242,20 @@ function CapabilityModule({ item, number, imageRight }: { item: SolutionDetail; 
           {item.heading}
         </Heading>
 
-        <dl className="mt-6 space-y-5">
-          <div>
-            <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--text-tertiary)]">The problem</dt>
-            <dd className="mt-1.5 text-base leading-7 text-white/90">{item.problem}</dd>
-          </div>
-          <div>
-            <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--text-tertiary)]">What NairobiX builds</dt>
-            <dd className="mt-1.5 text-base leading-7 text-[var(--text-secondary)]">{item.description}</dd>
-          </div>
-          <div>
-            <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--text-tertiary)]">Outcomes</dt>
-            <dd className="mt-2.5">
-              <ul className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
-                {item.ideal.map((point) => (
-                  <li key={point} className="flex items-center gap-2.5 text-sm text-[var(--text-secondary)]">
-                    <span aria-hidden="true" className="h-px w-3 flex-none bg-[var(--color-primary)]" />
-                    {point}
-                  </li>
-                ))}
-              </ul>
-            </dd>
-          </div>
-        </dl>
+        <p className="mt-4 text-base leading-7 text-[var(--text-secondary)]">{item.description}</p>
 
-        {/* Where it sits in the system — the connected path it belongs to. */}
-        <div className="mt-7 border-t border-white/10 pt-5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--text-tertiary)]">Connects</p>
-          <p className="mt-2 text-xs leading-6 text-white/55">
-            {item.systemFlow.map((node, index) => (
-              <span key={node.label}>
-                {/* Real spaces around the arrow give the line somewhere to wrap. */}
-                {index > 0 ? <span aria-hidden="true" className="text-[var(--color-primary)]/70"> → </span> : null}
-                <span className="whitespace-nowrap">{node.label}</span>
-              </span>
-            ))}
-          </p>
-        </div>
+        <ul className="mt-5 grid gap-2.5 border-t border-white/10 pt-5">
+          {item.ideal.slice(0, 3).map((point) => (
+            <li key={point} className="flex items-start gap-2.5 text-sm leading-6 text-white/80">
+              <span aria-hidden="true" className="mt-[10px] h-px w-3 flex-none bg-[var(--color-primary)]" />
+              {point}
+            </li>
+          ))}
+        </ul>
 
         <Link
           href={`/solutions/${item.id}`}
-          className="mt-7 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white transition-colors hover:text-white"
+          className="mt-auto inline-flex min-h-11 items-center gap-2 self-start pt-7 text-sm font-semibold text-white transition-colors hover:text-white"
         >
           Explore {item.title}
           <span

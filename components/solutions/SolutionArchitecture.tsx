@@ -57,7 +57,12 @@ export function SolutionArchitecture({ categories }: { categories: Category[] })
   const numberOf = (id: string) => all.findIndex((s) => s.id === id) + 1;
 
   return (
-    <div ref={containerRef} {...containerHandlers}>
+    <div
+      ref={containerRef}
+      {...containerHandlers}
+      role="region"
+      aria-label="NairobiX connected growth systems architecture"
+    >
       {/* ── Desktop map ─────────────────────────────────────────── */}
       <div className="hidden lg:block">
         <div className="flex flex-col items-center">

@@ -513,9 +513,17 @@
   .nx-flow-node {
     animation: nx-flow-node 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
+  @keyframes growth-systems-photo-breathe {
+    from { transform: scale(1.01); }
+    to { transform: scale(1.035); }
+  }
+  .growth-systems-hero-photo {
+    animation: growth-systems-photo-breathe 16s cubic-bezier(0.4, 0, 0.2, 1) alternate infinite;
+  }
   @media (prefers-reduced-motion: reduce) {
     .nx-flow-draw,
-    .nx-flow-node {
+    .nx-flow-node,
+    .growth-systems-hero-photo {
       animation: none;
     }
   }
@@ -585,6 +593,17 @@
       transform: translateY(0);
     }
   }
+  @keyframes homepage-photo-breathe {
+    from {
+      transform: scale(1.01);
+    }
+    to {
+      transform: scale(1.045);
+    }
+  }
+  .homepage-hero-photo {
+    animation: homepage-photo-breathe 18s cubic-bezier(0.4, 0, 0.2, 1) alternate infinite;
+  }
   @keyframes hero-draw-y {
     from { transform: scaleY(0); }
     to { transform: scaleY(1); }
@@ -637,6 +656,7 @@
     .hero-draw-x,
     .hero-signal-draw,
     .hero-node-on,
+    .homepage-hero-photo,
     .hero-system-intro .hero-node-on {
       animation: none;
     }

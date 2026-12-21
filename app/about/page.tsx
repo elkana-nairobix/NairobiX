@@ -20,7 +20,7 @@ import { pageMetadata } from "@/lib/seo";
 import { webPageJsonLd } from "@/lib/structured-data";
 import { BOOKING_URL, BUSINESSES_WE_SERVE, SOLUTION_CATEGORIES, TECHNOLOGY_PREVIEW } from "@/lib/site-data";
 
-const TITLE = "About: Growth Partner in Nairobi";
+const TITLE = "About NairobiX";
 const DESCRIPTION =
   "NairobiX is a Nairobi-based business growth and digital transformation partner. We bring strategy, marketing, CRM, automation, AI and digital solutions together around what a business actually needs.";
 
@@ -173,17 +173,16 @@ export default function AboutPage() {
             <div className="max-w-3xl">
               <Eyebrow>NAIROBIX · ABOUT</Eyebrow>
               <Heading as="h1" variant="display-lg" className="mt-5">
-                Growth takes a partner who can see the whole system.
+                A business partner who sees the whole system.
               </Heading>
               <p className="mt-6 max-w-2xl text-lg leading-8 text-[var(--text-secondary)]">
-                NairobiX is a business growth and digital transformation partner based in Nairobi. We
-                bring strategy, marketing, CRM, automation, AI and digital solutions together around
-                what a business actually needs — so growth is built as a system, not managed as a
-                collection of disconnected activities.
+                NairobiX is a Nairobi-based business and technology solutions company under Zelqorin Technologies.
+                We bring strategy, marketing, CRM, automation, AI and digital solutions together around the
+                way a business actually operates.
               </p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:gap-4">
                 <Button href="/business-growth-audit" variant="primary" className="min-h-12">
-                  Find Your Growth Leak →
+                  Unlock Your Growth
                 </Button>
                 <Button href="#how-we-work" variant="secondary" className="min-h-12">
                   Explore How We Work →
@@ -644,14 +643,14 @@ export default function AboutPage() {
         {/* 12 — The next step. */}
         <Section tone="focus" border="top" seam="signal">
           <div className="mx-auto max-w-2xl text-center">
-            <Heading variant="display-md">Ready to understand what your business needs next?</Heading>
+            <Heading variant="display-md">Start with the business, not a package.</Heading>
             <p className="mt-5 text-lg leading-8 text-[var(--text-secondary)]">
               Start with the Business Growth Assessment. We&apos;ll use your business context to identify the
               areas creating the most friction and the opportunities worth addressing next.
             </p>
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
               <Button href="/business-growth-audit" variant="primary">
-                Find Your Growth Leak →
+                Unlock Your Growth
               </Button>
               <Button href={BOOKING_URL} variant="secondary">
                 Talk to Us →

@@ -17,6 +17,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+const recentLeadReferences = new Map<string, number>();
+
 export async function POST(request: Request) {
   try {
     const json = await request.json();
@@ -26,11 +28,25 @@ export async function POST(request: Request) {
     }
 
     const formType = sanitizeString(json.formType);
+    const leadReference = sanitizeString(json.Lead_Reference);
+    const now = Date.now();
+
+    if (leadReference) {
+      for (const [reference, createdAt] of recentLeadReferences) {
+        if (now - createdAt > 10 * 60 * 1000) recentLeadReferences.delete(reference);
+      }
+      if (recentLeadReferences.has(leadReference)) {
+        return NextResponse.json({ success: true, message: "Form submitted successfully." }, { status: 200 });
+      }
+    }
+
     const result = await submitLead(formType, json);
 
     if (!result.success) {
       return NextResponse.json({ success: false, error: result.error }, { status: result.status });
     }
+
+    if (leadReference) recentLeadReferences.set(leadReference, now);
 
     // Server-side conversion, sent after the response so it never slows the visitor down.
     const metaEvent = META_EVENT_FOR_FORM[formType];

@@ -46,6 +46,7 @@ export function legalMetadata(key: LegalDocumentKey, description: string): Metad
   return {
     ...base,
     title: { absolute: fullTitle },
+    robots: { index: false, follow: true },
     openGraph: { ...base.openGraph, title: fullTitle },
     twitter: { ...base.twitter, title: fullTitle },
   };
