@@ -87,8 +87,8 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({ status: "ok", dealId });
-  } catch (error) {
-    console.error("Proposal response-link generation route error", error);
+  } catch {
+    console.error("Integration request failed");
     return NextResponse.json({ error: "Couldn't generate the response link." }, { status: 500 });
   }
 }

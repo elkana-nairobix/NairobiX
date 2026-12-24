@@ -1,3 +1,4 @@
+import { allowPublicRequest, readLimitedJson } from "@/lib/public-request";
 import Anthropic from "@anthropic-ai/sdk";
 import { NextRequest } from "next/server";
 import { buildNiaSystemPrompt } from "@/lib/nia/system-prompt";
@@ -81,7 +82,7 @@ async function* runNiaLoop(
       max_tokens: MAX_TOKENS,
       output_config: { effort: "medium" },
       system: [{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" } }],
-      tools: NIA_TOOLS,
+      tools: NIA_TOOLS.filter((tool) => tool.name === "check_consultation_availability"),
       messages,
     });
 
@@ -135,6 +136,7 @@ async function* runNiaLoop(
 }
 
 export async function POST(request: NextRequest) {
+  if (!allowPublicRequest(request, "nia")) return new Response("Too many requests.", { status: 429 });
   const clientKey = getClientKey(request);
 
   if (isRateLimited(clientKey)) {
@@ -146,7 +148,7 @@ export async function POST(request: NextRequest) {
 
   let body: unknown;
   try {
-    body = await request.json();
+    body = await readLimitedJson(request);
   } catch {
     return new Response("Invalid request.", { status: 400 });
   }
@@ -164,8 +166,8 @@ export async function POST(request: NextRequest) {
         for await (const chunk of runNiaLoop(messages)) {
           controller.enqueue(encoder.encode(chunk));
         }
-      } catch (error) {
-        console.error("Nia chat route error", error);
+      } catch {
+        console.error("Integration request failed");
         controller.enqueue(
           encoder.encode("\n\nI'm having trouble responding right now. Please try again in a moment.")
         );

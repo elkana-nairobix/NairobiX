@@ -18,11 +18,12 @@ import { TechnologyMatrix } from "@/components/home/TechnologyMatrix";
 import { JsonLd } from "@/components/JsonLd";
 import { pageMetadata } from "@/lib/seo";
 import { webPageJsonLd } from "@/lib/structured-data";
-import { BOOKING_URL, BUSINESSES_WE_SERVE, SOLUTION_CATEGORIES, TECHNOLOGY_PREVIEW } from "@/lib/site-data";
+import { BUSINESSES_WE_SERVE, TECHNOLOGY_PREVIEW } from "@/lib/site-data";
+import { SOLUTION_PILLARS } from "@/lib/solutions";
 
 const TITLE = "About NairobiX";
 const DESCRIPTION =
-  "NairobiX is a Nairobi-based business growth and digital transformation partner. We bring strategy, marketing, CRM, automation, AI and digital solutions together around what a business actually needs.";
+  "NairobiX is a growth and digital transformation partner. We bring marketing and technology together around what a business actually needs.";
 
 export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: "/about" });
 
@@ -176,7 +177,7 @@ export default function AboutPage() {
                 A business partner who sees the whole system.
               </Heading>
               <p className="mt-6 max-w-2xl text-lg leading-8 text-[var(--text-secondary)]">
-                NairobiX is a Nairobi-based business and technology solutions company under Zelqorin Technologies.
+                NairobiX is a growth and digital transformation partner under Zelqorin Technologies.
                 We bring strategy, marketing, CRM, automation, AI and digital solutions together around the
                 way a business actually operates.
               </p>
@@ -192,7 +193,7 @@ export default function AboutPage() {
             <dl className="mt-16 grid gap-6 border-t border-white/10 pt-6 sm:grid-cols-3 lg:mt-24">
               {[
                 ["Based in", "Nairobi, Kenya"],
-                ["Works across", "Six connected solution areas"],
+                ["Works across", "Marketing and technology"],
                 ["Starts with", "The business — then the system"],
               ].map(([term, value]) => (
                 <div key={term}>
@@ -434,14 +435,14 @@ export default function AboutPage() {
               <div className="max-w-2xl">
                 <Eyebrow>THE WORK</Eyebrow>
                 <Heading variant="display-md" className="mt-4">
-                  Six growth capabilities. One connected approach.
+                  Marketing and technology. One connected approach.
                 </Heading>
               </div>
               <Link
-                href="/growth-systems"
+                href="/solutions"
                 className="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white/85 transition-colors hover:text-white"
               >
-                Explore Growth Systems
+                Explore our solutions
                 <span aria-hidden="true" className="inline-block transition-transform duration-300 group-hover:translate-x-1.5 group-hover:text-[var(--color-primary)]">
                   →
                 </span>
@@ -450,15 +451,15 @@ export default function AboutPage() {
           </Reveal>
           <Reveal delay={120}>
             <div className="mt-12 border-t border-white/10">
-              {SOLUTION_CATEGORIES.map((category, groupIndex) => (
+              {SOLUTION_PILLARS.map((category, groupIndex) => (
                 <div key={category.id} className="grid gap-x-10 border-b border-white/10 lg:grid-cols-[14rem_minmax(0,1fr)]">
                   <p className="pt-6 font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--text-tertiary)] lg:py-7">
                     <span className="text-white/40">{pad(groupIndex + 1)} · </span>
                     {category.title}
                   </p>
                   <ul>
-                    {category.items.map((item) => {
-                      const number = SOLUTION_CATEGORIES.flatMap((c) => c.items).findIndex((i) => i.id === item.id) + 1;
+                    {category.solutions.map((item) => {
+                      const number = SOLUTION_PILLARS.flatMap((c) => c.solutions).findIndex((i) => i.id === item.id) + 1;
                       return (
                         <li key={item.id} className="border-white/10 [&:not(:first-child)]:border-t">
                           <Link
@@ -652,8 +653,8 @@ export default function AboutPage() {
               <Button href="/business-growth-audit" variant="primary">
                 Unlock Your Growth
               </Button>
-              <Button href={BOOKING_URL} variant="secondary">
-                Talk to Us →
+              <Button href="/contact" variant="secondary">
+                Talk to us →
               </Button>
             </div>
           </div>
@@ -665,8 +666,7 @@ export default function AboutPage() {
 }
 
 /**
- * Small custom line glyphs for the six solutions — drawn for this index,
- * not an icon set: reach, measure, connect, loop, reason, frame.
+ * Small custom line glyphs for the solution index.
  */
 function SolutionGlyph({ id }: { id: string }) {
   const common = {
@@ -694,7 +694,7 @@ function SolutionGlyph({ id }: { id: string }) {
           <path d="M4 20h16M7 16v-4M12 16V8M17 16V5" />
         </svg>
       );
-    case "crm-sales":
+    case "crm-business-systems":
       return (
         <svg {...common}>
           <circle cx="5" cy="12" r="2" />
@@ -710,7 +710,7 @@ function SolutionGlyph({ id }: { id: string }) {
           <path d="M17 3.5v3.6h-3.6M7 20.5v-3.6h3.6" />
         </svg>
       );
-    case "ai-solutions":
+    case "ai-automation":
       return (
         <svg {...common}>
           <rect x="8" y="8" width="8" height="8" rx="1.5" />

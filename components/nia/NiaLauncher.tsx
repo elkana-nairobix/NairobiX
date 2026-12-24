@@ -41,15 +41,12 @@ export function NiaLauncher() {
 
   // Keep the floating assistant clear of the homepage's first impression.
   useEffect(() => {
-    if (pathname !== "/") {
-      setHomeHeroVisible(false);
-      return;
-    }
+    if (pathname !== "/") return;
 
     const hero = document.querySelector<HTMLElement>("[data-nia-hide-launcher]");
     if (!hero) {
-      setHomeHeroVisible(false);
-      return;
+      const frame = requestAnimationFrame(() => setHomeHeroVisible(false));
+      return () => cancelAnimationFrame(frame);
     }
 
     const observer = new IntersectionObserver(([entry]) => {

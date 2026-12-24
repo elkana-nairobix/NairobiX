@@ -286,6 +286,7 @@ export type NiaToolResult = {
 
 /** Executes a tool call by name. All CRM/booking mutations reuse the same shared functions the website's own forms call. */
 export async function executeNiaTool(name: string, input: unknown): Promise<NiaToolResult> {
+  if (name !== "check_consultation_availability") return { content: "Please use the website form to review and submit this request.", isError: true };
   try {
     if (name === "check_consultation_availability") {
       const date = isRecord(input) && typeof input.date === "string" ? input.date : "";
@@ -351,8 +352,8 @@ export async function executeNiaTool(name: string, input: unknown): Promise<NiaT
     }
 
     return { content: `Unknown tool: ${name}`, isError: true };
-  } catch (error) {
-    console.error("Nia tool execution error", { tool: name, error });
+  } catch {
+    console.error("Nia tool execution error", { tool: name });
     return { content: "An unexpected error occurred while executing this action.", isError: true };
   }
 }

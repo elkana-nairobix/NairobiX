@@ -138,6 +138,12 @@ export async function submitConsultationBooking(
     return { success: false, error: "Date must be in YYYY-MM-DD format.", status: 400 };
   }
 
+  const parsedDate = new Date(`${date}T00:00:00Z`);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  if (Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date || date < today) {
+    return { success: false, error: "Please select a valid upcoming date.", status: 400 };
+  }
+
   if (!TIME_REGEX.test(time)) {
     return { success: false, error: "Time must be in 24-hour HH:mm format.", status: 400 };
   }
@@ -187,7 +193,7 @@ export async function submitConsultationBooking(
   });
 
   if (!result.ok) {
-    console.error("Zoho Bookings appointment creation failed", { message: result.error });
+    console.error("Integration request failed");
     return {
       success: false,
       error:

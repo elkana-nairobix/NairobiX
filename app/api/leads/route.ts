@@ -1,3 +1,4 @@
+import { allowPublicRequest, readLimitedJson } from "@/lib/public-request";
 import { NextResponse, after } from "next/server";
 import { submitLead } from "@/lib/leads";
 import { requestContext, sendMetaEvent, type MetaServerEvent } from "@/lib/meta-capi";
@@ -18,10 +19,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 const recentLeadReferences = new Map<string, number>();
+const pendingLeadReferences = new Set<string>();
 
 export async function POST(request: Request) {
+  if (!allowPublicRequest(request, "leads")) return new Response("Too many requests.", { status: 429 });
   try {
-    const json = await request.json();
+    let json: unknown;
+    try { json = await readLimitedJson(request); } catch { return new Response("Invalid or oversized request.", { status: 400 }); }
 
     if (!isRecord(json)) {
       return NextResponse.json({ success: false, error: "Invalid form payload." }, { status: 400 });
@@ -40,7 +44,12 @@ export async function POST(request: Request) {
       }
     }
 
-    const result = await submitLead(formType, json);
+    if (leadReference && pendingLeadReferences.has(leadReference)) {
+      return NextResponse.json({ success: false, error: "This submission is already being processed. Please wait." }, { status: 409 });
+    }
+    if (leadReference) pendingLeadReferences.add(leadReference);
+    let result;
+    try { result = await submitLead(formType, json); } finally { if (leadReference) pendingLeadReferences.delete(leadReference); }
 
     if (!result.success) {
       return NextResponse.json({ success: false, error: result.error }, { status: result.status });
@@ -70,13 +79,13 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({ success: true, message: "Form submitted successfully." }, { status: 200 });
-  } catch (error) {
-    console.error("Lead submission route error", error);
+  } catch {
+    console.error("Lead submission failed");
 
     return NextResponse.json(
       {
         success: false,
-        error: "We couldn't submit your request right now. Your information hasn't been lost. Please try again.",
+        error: "We couldn't confirm your submission. Please contact us before retrying.",
       },
       { status: 500 }
     );

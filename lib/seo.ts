@@ -5,7 +5,7 @@ export const SITE_URL = "https://www.nairobix.com";
 
 export const HOME_TITLE = "NairobiX | Growth & Digital Transformation Partner";
 export const HOME_DESCRIPTION =
-  "NairobiX unifies growth strategy, marketing, sales, CRM, automation and digital solutions into measurable systems for ambitious businesses.";
+  "NairobiX helps businesses grow and transform through marketing and technology, connecting practical solutions to their goals.";
 
 /**
  * A page's own `openGraph` object replaces the root layout's file-convention

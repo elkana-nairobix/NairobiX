@@ -109,7 +109,7 @@ export function NiaChat({ onClose }: { onClose: () => void }) {
           <div className="flex h-full flex-col justify-end gap-4">
             <p className="text-sm leading-6 text-[var(--text-secondary)]">
               Hi, I&apos;m Nia — the NairobiX Growth Assistant. Ask me about NairobiX, get help finding the
-              right solution, or book a consultation.
+              right solution, or explore consultation availability. To submit a request or book, use the website forms.
             </p>
             <NiaSuggestions onSelect={sendMessage} />
           </div>

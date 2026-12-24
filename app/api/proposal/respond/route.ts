@@ -1,3 +1,4 @@
+import { allowPublicRequest, readLimitedJson } from "@/lib/public-request";
 import { NextResponse } from "next/server";
 import { processProposalResponse, type ProposalErrorCode } from "@/lib/proposal-response";
 
@@ -20,8 +21,10 @@ const ERROR_STATUS: Record<ProposalErrorCode, number> = {
 };
 
 export async function POST(request: Request) {
+  if (!allowPublicRequest(request, "proposal")) return new Response("Too many requests.", { status: 429 });
   try {
-    const json = await request.json();
+    let json: unknown;
+    try { json = await readLimitedJson(request); } catch { return new Response("Invalid or oversized request.", { status: 400 }); }
 
     if (!isRecord(json)) {
       return NextResponse.json({ status: "error", code: "invalid_token" }, { status: 400 });
@@ -38,8 +41,8 @@ export async function POST(request: Request) {
     const status = result.status === "error" ? ERROR_STATUS[result.code] : 200;
 
     return NextResponse.json(result, { status });
-  } catch (error) {
-    console.error("Proposal response route error", error);
+  } catch {
+    console.error("Integration request failed");
     return NextResponse.json({ status: "error", code: "crm_error" }, { status: 500 });
   }
 }

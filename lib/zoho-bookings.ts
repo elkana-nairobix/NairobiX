@@ -38,6 +38,7 @@ async function getZohoBookingsAccessToken(): Promise<ZohoBookingsResult<string>>
   const tokenUrl = `${process.env.ZOHO_BOOKINGS_ACCOUNTS_URL || DEFAULT_ZOHO_BOOKINGS_ACCOUNTS_URL}/oauth/v2/token`;
 
   const tokenResponse = await fetch(tokenUrl, {
+    signal: AbortSignal.timeout(15000),
     method: "POST",
     headers: {
       Accept: "application/json",
@@ -52,8 +53,7 @@ async function getZohoBookingsAccessToken(): Promise<ZohoBookingsResult<string>>
   });
 
   if (!tokenResponse.ok) {
-    const errorText = await tokenResponse.text();
-    console.error("Zoho Bookings token request failed", { status: tokenResponse.status, errorText });
+    console.error("Integration request failed");
     return {
       ok: false,
       error: "We couldn't establish a secure Bookings connection right now.",
@@ -67,7 +67,7 @@ async function getZohoBookingsAccessToken(): Promise<ZohoBookingsResult<string>>
   };
 
   if (!tokenData.access_token) {
-    console.error("Zoho Bookings access token missing", tokenData);
+    console.error("Integration request failed");
     return {
       ok: false,
       error: "We couldn't establish a secure Bookings connection right now.",
@@ -99,13 +99,14 @@ async function zohoBookingsGet<T>(
   const url = `${apiUrl}/bookings/v1/json/${path}${query ? `?${query}` : ""}`;
 
   const response = await fetch(url, {
+    signal: AbortSignal.timeout(15000),
     headers: { Authorization: `Zoho-oauthtoken ${tokenResult.data}` },
   });
 
   const data = await response.json();
 
   if (!response.ok) {
-    console.error(`Zoho Bookings ${path} request failed`, { status: response.status, data });
+    console.error("Integration request failed");
     return {
       ok: false,
       error: `Zoho Bookings ${path} request failed (${response.status}).`,
@@ -169,6 +170,7 @@ async function zohoBookingsPost<T>(
   const url = `${apiUrl}/bookings/v1/json/${path}`;
 
   const response = await fetch(url, {
+    signal: AbortSignal.timeout(15000),
     method: "POST",
     headers: {
       Authorization: `Zoho-oauthtoken ${tokenResult.data}`,
@@ -181,7 +183,7 @@ async function zohoBookingsPost<T>(
   const data = await response.json();
 
   if (!response.ok) {
-    console.error(`Zoho Bookings ${path} request failed`, { status: response.status, data });
+    console.error("Integration request failed");
     return {
       ok: false,
       error: `Zoho Bookings ${path} request failed (${response.status}).`,
@@ -254,7 +256,7 @@ export async function createZohoBookingsAppointment(params: {
   const returnValue = result.data.returnvalue;
 
   if (!returnValue || returnValue.status === "failure") {
-    console.error("Zoho Bookings appointment creation failed", result.data);
+    console.error("Integration request failed");
     return {
       ok: false,
       error: returnValue?.message || "Zoho Bookings could not create the appointment.",

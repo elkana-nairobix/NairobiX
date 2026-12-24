@@ -1,3 +1,4 @@
+import { allowPublicRequest, readLimitedJson } from "@/lib/public-request";
 import { NextResponse, after } from "next/server";
 import { requestContext, sendMetaEvent } from "@/lib/meta-capi";
 import { submitConsultationBooking, type ConsultationBookingInput } from "@/lib/booking";
@@ -7,8 +8,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export async function POST(request: Request) {
+  if (!allowPublicRequest(request, "booking")) return new Response("Too many requests.", { status: 429 });
   try {
-    const json = await request.json();
+    let json: unknown;
+    try { json = await readLimitedJson(request); } catch { return new Response("Invalid or oversized request.", { status: 400 }); }
 
     if (!isRecord(json)) {
       return NextResponse.json({ success: false, error: "Invalid request payload." }, { status: 400 });
@@ -41,8 +44,8 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({ success: true, data: result.data });
-  } catch (error) {
-    console.error("Bookings appointment route error", error);
+  } catch {
+    console.error("Integration request failed");
     return NextResponse.json(
       { success: false, error: "We couldn't submit your booking right now. Please try again." },
       { status: 500 }

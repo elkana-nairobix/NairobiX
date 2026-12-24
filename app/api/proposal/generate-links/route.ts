@@ -70,8 +70,8 @@ export async function POST(request: Request) {
       discussUrl: `${respondUrl}&action=discuss`,
       changesUrl: `${respondUrl}&action=request_changes`,
     });
-  } catch (error) {
-    console.error("Proposal link generation route error", error);
+  } catch {
+    console.error("Integration request failed");
     return NextResponse.json({ error: "Couldn't generate proposal links." }, { status: 500 });
   }
 }

@@ -68,9 +68,9 @@ export async function sendMetaEvent(event: MetaServerEvent): Promise<void> {
       `https://graph.facebook.com/${GRAPH_VERSION}/${TRACKING.metaPixelId}/events?access_token=${process.env.META_CAPI_ACCESS_TOKEN}`,
       { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(5000) },
     );
-    if (!response.ok) console.error("Meta Conversions API rejected event", event.eventName, response.status, await response.text());
-  } catch (error) {
-    console.error("Meta Conversions API request failed", event.eventName, error);
+    if (!response.ok) console.error("Integration request failed");
+  } catch {
+    console.error("Integration request failed");
   }
 }
 

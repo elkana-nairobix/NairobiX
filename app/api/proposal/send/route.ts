@@ -190,12 +190,12 @@ export async function POST(request: Request) {
       // workflow can re-fire) won't find the idempotency marker and will
       // resend. Accepted as a rare edge case given no new CRM field is
       // available to track "email sent but marker not yet written".
-      console.error("Growth Proposal Sent task creation failed after a successful send", taskResult.error);
+      console.error("Proposal sent but task marker creation failed");
     }
 
     return NextResponse.json({ status: "sent", dealId });
-  } catch (error) {
-    console.error("Proposal send route error", error);
+  } catch {
+    console.error("Integration request failed");
     return NextResponse.json({ error: "Couldn't send the proposal." }, { status: 500 });
   }
 }

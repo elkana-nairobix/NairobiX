@@ -68,6 +68,7 @@ async function getZohoAccessToken(): Promise<ZohoTokenResult> {
 
   const tokenUrl = `${process.env.ZOHO_ACCOUNTS_URL || DEFAULT_ZOHO_ACCOUNTS_URL}/oauth/v2/token`;
   const tokenResponse = await fetch(tokenUrl, {
+    signal: AbortSignal.timeout(15000),
     method: "POST",
     headers: {
       Accept: "application/json",
@@ -82,8 +83,7 @@ async function getZohoAccessToken(): Promise<ZohoTokenResult> {
   });
 
   if (!tokenResponse.ok) {
-    const errorText = await tokenResponse.text();
-    console.error("Zoho token request failed", { status: tokenResponse.status, errorText });
+    console.error("Integration request failed");
     return {
       ok: false,
       error: "We couldn't establish a secure CRM connection right now.",
@@ -98,7 +98,7 @@ async function getZohoAccessToken(): Promise<ZohoTokenResult> {
   };
 
   if (!tokenData.access_token) {
-    console.error("Zoho access token missing", tokenData);
+    console.error("Integration request failed");
     return {
       ok: false,
       error: "We couldn't establish a secure CRM connection right now.",
@@ -133,6 +133,7 @@ export async function createZohoLead(data: ZohoLeadPayload) {
   };
 
   const crmResponse = await fetch(crmUrl, {
+    signal: AbortSignal.timeout(15000),
     method: "POST",
     headers: {
       Authorization: `Zoho-oauthtoken ${tokenResult.token}`,
@@ -143,11 +144,7 @@ export async function createZohoLead(data: ZohoLeadPayload) {
   });
 
   if (!crmResponse.ok) {
-    const errorText = await crmResponse.text();
-    console.error("Zoho CRM lead creation failed", {
-      status: crmResponse.status,
-      response: errorText,
-    });
+    console.error("Integration request failed");
 
     return {
       ok: false,
@@ -158,7 +155,6 @@ export async function createZohoLead(data: ZohoLeadPayload) {
   const responseData = (await crmResponse.json()) as {
     data?: Array<{ status?: string; code?: string; message?: string; details?: { id?: string } }>;
   };
-  console.log("Zoho CRM response:", JSON.stringify(responseData, null, 2));
 
   // The Leads API can return an overall HTTP 200/201 while the individual
   // record entry reports status: "error" (e.g. INVALID_DATA, MANDATORY_NOT_FOUND,
@@ -167,11 +163,7 @@ export async function createZohoLead(data: ZohoLeadPayload) {
   const record = responseData.data?.[0];
 
   if (record && record.status !== "success") {
-    console.error("Zoho CRM rejected the lead record", {
-      code: record.code,
-      message: record.message,
-      details: record.details,
-    });
+    console.error("Integration request failed");
 
     return {
       ok: false,
@@ -207,6 +199,7 @@ async function zohoCrmRequest<T>(
 
   const apiUrl = process.env.ZOHO_API_URL || DEFAULT_ZOHO_API_URL;
   const response = await fetch(`${apiUrl}/crm/v2/${path}`, {
+    signal: AbortSignal.timeout(15000),
     method,
     headers: {
       Authorization: `Zoho-oauthtoken ${tokenResult.token}`,
@@ -219,7 +212,7 @@ async function zohoCrmRequest<T>(
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    console.error(`Zoho CRM ${method} ${path} failed`, { status: response.status, data });
+    console.error("Integration request failed");
     return {
       ok: false,
       error: `Zoho CRM request failed (${response.status}).`,
@@ -311,7 +304,7 @@ export async function updateZohoDealFields(
   const record = result.data?.data?.[0];
 
   if (record && record.status !== "success") {
-    console.error("Zoho Deal update rejected", record);
+    console.error("Integration request failed");
     return { ok: false, error: `Zoho rejected the deal update (${record.code ?? "UNKNOWN"}).` };
   }
 
@@ -342,7 +335,7 @@ export async function setProposalResponseLink(
   const record = result.data?.data?.[0];
 
   if (record && record.status !== "success") {
-    console.error("Zoho Proposal_Response_Link update rejected", record);
+    console.error("Integration request failed");
     return { ok: false, error: `Zoho rejected the response-link update (${record.code ?? "UNKNOWN"}).` };
   }
 
@@ -410,7 +403,7 @@ export async function createZohoTask(params: {
   const record = result.data?.data?.[0];
 
   if (!record || record.status !== "success") {
-    console.error("Zoho Task creation rejected", record);
+    console.error("Integration request failed");
     return { ok: false, error: `Zoho rejected the task creation (${record?.code ?? "UNKNOWN"}).` };
   }
 
@@ -474,6 +467,7 @@ export async function sendZohoMail(params: {
 
   const mailApiUrl = process.env.ZOHO_MAIL_API_URL || DEFAULT_ZOHO_MAIL_API_URL;
   const response = await fetch(`${mailApiUrl}/api/accounts/${encodeURIComponent(accountId)}/messages`, {
+    signal: AbortSignal.timeout(15000),
     method: "POST",
     headers: {
       Authorization: `Zoho-oauthtoken ${tokenResult.token}`,
@@ -489,10 +483,10 @@ export async function sendZohoMail(params: {
     }),
   });
 
-  const data = await response.json().catch(() => null);
+  await response.json().catch(() => null);
 
   if (!response.ok) {
-    console.error("Zoho Mail send failed", { status: response.status, data });
+    console.error("Integration request failed");
     return { ok: false, error: `Zoho Mail send failed (${response.status}).` };
   }
 

@@ -361,23 +361,19 @@ export async function submitLead(
 
   const payload = mapLeadPayload(formType, data);
 
-  console.log("Payload being sent to Zoho:", JSON.stringify(payload, null, 2));
 
   const result = await createZohoLead(payload);
 
   if (!result.ok) {
-    console.error("Zoho CRM submission failed", { formType, message: result.error });
+    console.error("Zoho CRM submission failed", { formType });
     return {
       success: false,
-      error: "We couldn't submit your request right now. Your information hasn't been lost. Please try again.",
+      error: "We couldn't confirm your submission. Please contact us before retrying.",
       status: 500,
     };
   }
 
-  console.log("Zoho CRM submission successful", {
-    formType,
-    leadId: result.data?.data?.[0]?.details?.id,
-  });
+
 
   return { success: true };
 }

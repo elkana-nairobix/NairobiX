@@ -13,11 +13,11 @@ import { IndustryStrip } from "@/components/industries/IndustryStrip";
 import { pageMetadata } from "@/lib/seo";
 import { webPageJsonLd } from "@/lib/structured-data";
 import { CONTEXT_DIMENSIONS, INDUSTRY_CONTEXTS } from "@/lib/industry-contexts";
-import { ALL_SOLUTIONS, BOOKING_URL } from "@/lib/site-data";
+import { ALL_SOLUTIONS } from "@/lib/site-data";
 
 const TITLE = "Industries";
 const DESCRIPTION =
-  "How business context changes the growth problem — acquisition, customer journey, sales cycle, constraints and technology — across nine kinds of organisations NairobiX works with.";
+  "Explore how business context can shape customer journeys, sales processes and technology needs across different kinds of organisations.";
 
 export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: "/industries" });
 
@@ -117,8 +117,8 @@ export default function IndustriesPage() {
             </div>
             <p className="text-base leading-7 text-[var(--text-secondary)]">
               For each, the patterns that commonly shape growth — and where a connected system tends to help.
-              These are starting hypotheses, tested against your business in the Growth Assessment, not
-              assumptions about it.
+              These are illustrative starting points, not assumptions about your business. We can discuss
+              your particular context and what it needs.
             </p>
           </div>
           <IndustryIndex industries={INDUSTRY_CONTEXTS} solutions={solutions} />
@@ -140,8 +140,8 @@ export default function IndustriesPage() {
                 <Link href="/about#how-we-work" className="text-white hover:text-[var(--color-primary)]">
                   How NairobiX works →
                 </Link>
-                <Link href="/growth-systems" className="text-white hover:text-[var(--color-primary)]">
-                  The six growth capabilities →
+                <Link href="/solutions" className="text-white hover:text-[var(--color-primary)]">
+                  Explore our solutions →
                 </Link>
               </div>
             </div>
@@ -169,8 +169,8 @@ export default function IndustriesPage() {
               <Button href="/business-growth-audit" variant="primary">
                 See what your business needs →
               </Button>
-              <Button href={BOOKING_URL} variant="secondary">
-                Talk to NairobiX →
+              <Button href="/contact" variant="secondary">
+                Talk to us →
               </Button>
             </div>
           </div>
