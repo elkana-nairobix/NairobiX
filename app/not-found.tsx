@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 };
 
 const ROUTES = [
-  ["Solutions", "/solutions", "Explore marketing and technology solutions"],
-  ["Case studies", "/case-studies", "Illustrative approaches to business challenges"],
+  ["Growth Systems", "/growth-systems", "The six connected growth capabilities"],
+  ["Case studies", "/case-studies", "How we approach real business problems"],
   ["Insights", "/insights", "Practical thinking on growth, CRM, automation and AI"],
   ["Contact", "/contact", "Start a conversation with the team"],
 ];

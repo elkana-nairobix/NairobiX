@@ -32,11 +32,7 @@ const nextConfig: NextConfig = {
       ...caseStudyRedirects,
       { source: "/privacy", destination: "/privacy-policy", permanent: true },
       { source: "/terms", destination: "/terms-of-service", permanent: true },
-      { source: "/growth-systems", destination: "/solutions", permanent: true },
-      { source: "/solutions/growth-strategy", destination: "/solutions/digital-marketing", permanent: true },
-      { source: "/solutions/crm-sales", destination: "/solutions/crm-business-systems", permanent: true },
-      { source: "/solutions/business-automation", destination: "/solutions/ai-automation", permanent: true },
-      { source: "/solutions/ai-solutions", destination: "/solutions/ai-automation", permanent: true },
+      { source: "/solutions", destination: "/growth-systems", permanent: true },
       {
         source: "/:path*",
         destination: "https://www.nairobix.com/:path*",

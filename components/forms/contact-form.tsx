@@ -7,7 +7,6 @@ import { ErrorBanner } from "@/components/forms/LeadFormShell";
 import { Button } from "@/components/ui/Button";
 import { formTrackingPayload, newEventId, trackEvent } from "@/lib/analytics";
 import { getLeadSource } from "@/lib/attribution";
-import { SOLUTIONS } from "@/lib/solutions";
 
 // What the enquiry is about. Sent to the CRM as the first line of the
 // Description (not a picklist field), so no Zoho configuration is needed.
@@ -15,8 +14,6 @@ const initialState = {
   FullName: "",
   Email: "",
   Company: "",
-  Phone: "",
-  Solution: "",
   Message: "",
 };
 
@@ -79,22 +76,21 @@ export function ContactForm() {
           Full_Name: formData.FullName.trim(),
           Email: formData.Email.trim(),
           Company: formData.Company.trim(),
-          Phone: formData.Phone.trim(),
-          Description: [formData.Solution ? `Solution interest: ${formData.Solution}` : "", formData.Message.trim()].filter(Boolean).join("\n\n"),
+          Description: formData.Message.trim(),
           Marketing_Channel: getLeadSource(),
           ...formTrackingPayload(eventId),
         }),
       });
       const payload = await response.json();
       if (!response.ok || !payload.success) {
-        setSubmitError(payload.error || "We couldn't send your message right now. Please contact us before trying again, as we cannot confirm whether it was received.");
+        setSubmitError(payload.error || "We couldn't send your message right now. Nothing you typed has been lost — please try again.");
         return;
       }
       trackEvent("contact_submit", { form_type: "contact" }, { eventId, userData: { email: formData.Email } });
       setIsSuccess(true);
     } catch (error) {
       console.error("Contact submission failed", error);
-      setSubmitError("We couldn't send your message right now. Please contact us before trying again, as we cannot confirm whether it was received.");
+      setSubmitError("We couldn't send your message right now. Nothing you typed has been lost — please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -121,7 +117,7 @@ export function ContactForm() {
         <FormInput label="Email address" name="Email" type="email" inputMode="email" value={formData.Email} onChange={handleChange} required autoComplete="email" error={errors.Email} />
       </div>
       <FormInput
-        label="Business or company name (optional)"
+        label="Company / Organisation"
         name="Company"
         value={formData.Company}
         onChange={handleChange}
@@ -129,14 +125,6 @@ export function ContactForm() {
         error={errors.Company}
       />
 
-      <FormInput label="Phone (optional)" name="Phone" type="tel" inputMode="tel" autoComplete="tel" value={formData.Phone} onChange={handleChange} error={errors.Phone} />
-      <label className="block text-sm font-medium text-[var(--text-secondary)]">
-        Solution interest (optional)
-        <select name="Solution" value={formData.Solution} onChange={(event) => setField("Solution", event.target.value)} className="mt-2 w-full rounded-[var(--radius-card)] border border-white/10 bg-[#121417] px-4 py-3.5 text-base text-white focus:border-[var(--color-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/30">
-          <option value="">Select a solution</option>
-          {SOLUTIONS.map((solution) => <option key={solution.id} value={solution.title}>{solution.title}</option>)}
-        </select>
-      </label>
       <FormTextarea
         label="Message"
         name="Message"
@@ -157,7 +145,7 @@ export function ContactForm() {
           .
         </p>
         <Button type="submit" disabled={isSubmitting} variant="primary">
-          {isSubmitting ? "Sending…" : "Send message"}
+          {isSubmitting ? "Sending…" : "Send Enquiry"}
         </Button>
       </div>
     </form>

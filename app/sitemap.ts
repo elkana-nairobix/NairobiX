@@ -1,13 +1,12 @@
 import type { MetadataRoute } from 'next'
-import { CASE_STUDIES, INDUSTRIES } from '@/lib/site-data'
-import { SOLUTIONS } from '@/lib/solutions'
+import { ALL_SOLUTIONS, CASE_STUDIES, INDUSTRIES } from '@/lib/site-data'
 import { INSIGHTS } from '@/lib/insights'
 import { SITE_URL as BASE_URL } from '@/lib/seo'
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${BASE_URL}/`, changeFrequency: 'weekly', priority: 1 },
-    { url: `${BASE_URL}/solutions`, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${BASE_URL}/growth-systems`, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${BASE_URL}/business-growth-audit`, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${BASE_URL}/industries`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${BASE_URL}/about`, changeFrequency: 'monthly', priority: 0.7 },
@@ -19,7 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE_URL}/request-solution`, changeFrequency: 'monthly', priority: 0.5 },
   ]
 
-  const solutionRoutes: MetadataRoute.Sitemap = SOLUTIONS.map((solution) => ({
+  const solutionRoutes: MetadataRoute.Sitemap = ALL_SOLUTIONS.map((solution) => ({
     url: `${BASE_URL}/solutions/${solution.id}`,
     changeFrequency: 'monthly',
     priority: 0.8,

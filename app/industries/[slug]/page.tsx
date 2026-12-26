@@ -14,7 +14,7 @@ import { Faq } from "@/components/faq";
 import { JsonLd } from "@/components/JsonLd";
 import { pageMetadata } from "@/lib/seo";
 import { breadcrumbJsonLd, faqPageJsonLd, webPageJsonLd } from "@/lib/structured-data";
-import { ALL_SOLUTIONS, CASE_STUDIES, INDUSTRIES } from "@/lib/site-data";
+import { ALL_SOLUTIONS, BOOKING_URL, CASE_STUDIES, INDUSTRIES } from "@/lib/site-data";
 import { TechnologyStack } from "@/components/solutions/TechnologyStack";
 
 const MONO = "font-mono text-[10px] uppercase tracking-[0.2em]";
@@ -101,8 +101,8 @@ export default async function IndustryDetailPage({ params }: { params: Promise<{
                 <Button href="/business-growth-audit" variant="primary">
                   Unlock Your Growth
                 </Button>
-                <Button href="/contact" variant="secondary">
-                  Talk to us →
+                <Button href={BOOKING_URL} variant="secondary">
+                  Talk to Us →
                 </Button>
               </div>
             </div>
@@ -242,8 +242,8 @@ export default async function IndustryDetailPage({ params }: { params: Promise<{
               <Button href="/business-growth-audit" variant="primary">
                 See What Your Business Needs →
               </Button>
-              <Button href="/contact" variant="secondary">
-                Talk to us →
+              <Button href={BOOKING_URL} variant="secondary">
+                Talk to Us →
               </Button>
             </div>
           </div>
