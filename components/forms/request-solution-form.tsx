@@ -1,5 +1,6 @@
 "use client";
 
+import { engagement } from "@/lib/navigation";
 import { useState } from "react";
 import { ChipGroup, FormInput, FormSelect, FormTextarea, SectionHeader } from "@/components/forms/FormField";
 import { ErrorBanner, FormContext, FormSuccessState, LeadFormShell } from "@/components/forms/LeadFormShell";
@@ -168,8 +169,8 @@ export function RequestSolutionForm() {
           steps={REQUEST_NEXT}
           alternative={{
             lead: "Not sure which growth capabilities fit?",
-            label: "Unlock Your Growth",
-            href: "/business-growth-audit",
+            label: engagement.label,
+            href: engagement.href,
           }}
         />
       }

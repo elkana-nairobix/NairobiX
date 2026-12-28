@@ -68,6 +68,7 @@ export function FormInput({
         {required ? <span className="text-[var(--color-primary)]">*</span> : null}
       </span>
       <input
+        aria-required={required}
         name={name}
         type={type}
         value={value}
@@ -114,6 +115,7 @@ export function FormTextarea({
         {required ? <span className="text-[var(--color-primary)]">*</span> : null}
       </span>
       <textarea
+        aria-required={required}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
         name={name}

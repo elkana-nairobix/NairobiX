@@ -68,6 +68,7 @@ export type InsightArticleInput = {
   /** Search/listing summary: why the article is worth opening. */
   description: string;
   publishedDate: string;
+  draft?: boolean;
   /** Shown for articles whose platform details change quickly. */
   reviewedNote?: string;
   heroImage: string;

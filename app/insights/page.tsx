@@ -1,3 +1,4 @@
+import { engagement } from "@/lib/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,7 +13,7 @@ import { GRAIN_DATA_URI } from "@/components/ui/ImageFrame";
 import { JsonLd } from "@/components/JsonLd";
 import { pageMetadata } from "@/lib/seo";
 import { webPageJsonLd } from "@/lib/structured-data";
-import { FEATURED_INSIGHT_SLUG, INSIGHTS, INSIGHT_TOPICS } from "@/lib/insights";
+import { FEATURED_INSIGHT_SLUG, INSIGHTS, formatInsightDate, INSIGHT_TOPICS } from "@/lib/insights";
 import { BOOKING_URL } from "@/lib/site-data";
 
 const TITLE = "Business Growth Insights";
@@ -21,7 +22,6 @@ const DESCRIPTION =
 
 export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: "/insights" });
 
-const DATE_FORMATTER = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const LABEL = "font-mono text-[10px] uppercase tracking-[0.2em]";
 
 const STANDARDS = [
@@ -95,7 +95,7 @@ export default function InsightsPage() {
               </h2>
               <p className="mt-5 text-lg leading-8 text-[var(--text-secondary)]">{featured.dek}</p>
               <p className="mt-6 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] text-white/50">
-                <span>{DATE_FORMATTER.format(new Date(featured.publishedDate))}</span>
+                <span>{formatInsightDate(featured.publishedDate)}</span>
                 <span aria-hidden="true">·</span>
                 <span>{featured.readTime}</span>
                 <span aria-hidden="true">·</span>
@@ -139,7 +139,7 @@ export default function InsightsPage() {
                     </h3>
                     <p className="mt-3 max-w-2xl text-base leading-7 text-black/65">{article.description}</p>
                     <p className="mt-4 flex gap-3 font-mono text-[11px] text-black/50">
-                      <span>{DATE_FORMATTER.format(new Date(article.publishedDate))}</span>
+                      <span>{formatInsightDate(article.publishedDate)}</span>
                       <span aria-hidden="true">·</span>
                       <span>{article.readTime}</span>
                     </p>
@@ -192,13 +192,13 @@ export default function InsightsPage() {
           tone="focus"
           eyebrow="APPLY IT"
           title="Reading helps. Knowing where your business stands helps more."
-          description="The Business Growth Assessment applies the same thinking to your business, and identifies the areas creating the most friction and the opportunities worth addressing next."
+          description="Share the idea you’d like to put into practice and what you need help with."
         >
-          <Button href="/business-growth-audit" variant="primary">
-            Apply This Thinking to Your Business →
+          <Button href={engagement.href} variant="primary">
+            {engagement.label}
           </Button>
           <Button href={BOOKING_URL} variant="secondary">
-            Talk to Us →
+            Book a consultation →
           </Button>
         </CTASection>
       </main>

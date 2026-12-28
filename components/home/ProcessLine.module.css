@@ -1,0 +1,116 @@
+.timeline {
+  display: grid;
+  --unfilled: scaleY(0);
+}
+
+.timeline li {
+  position: relative;
+  padding-left: 2rem;
+}
+
+.timeline li:not(:last-child) { padding-bottom: 1.625rem; }
+
+.track {
+  position: absolute;
+  top: 8px;
+  left: 5px;
+  width: 1px;
+  height: 100%;
+  background: var(--color-border-strong);
+}
+
+.track::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-primary);
+  transform-origin: top left;
+}
+
+.node {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid var(--color-primary);
+  background: var(--section-bg);
+}
+
+li:last-child > .node {
+  background: var(--color-primary);
+  box-shadow: 0 0 0 4px var(--color-primary-soft);
+}
+
+.number {
+  display: block;
+  font-size: .8125rem;
+  font-weight: 600;
+  line-height: 17px;
+  letter-spacing: .14em;
+  color: var(--color-primary);
+}
+
+@media (min-width: 48rem) {
+  .timeline {
+    grid-template-columns: repeat(4, 1fr);
+    --unfilled: scaleX(0);
+  }
+
+  .timeline li, .timeline li:not(:last-child) {
+    padding: 2rem clamp(16px, 2.4vw, 36px) 0 0;
+  }
+
+  .track { width: 100%; height: 1px; }
+}
+
+/* Reveal observes once. With no observer or reduced motion the list is complete. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal="visible"] > .timeline li > :is(.node, .number, h3, .track) {
+    animation-delay: inherit;
+    animation-fill-mode: backwards;
+  }
+
+  [data-reveal="visible"] > .timeline .track::before {
+    animation: advance 900ms ease-in-out backwards;
+    animation-delay: inherit;
+  }
+
+  [data-reveal="visible"] > .timeline .node {
+    animation-name: arrive;
+    animation-duration: 900ms;
+  }
+
+  [data-reveal="visible"] > .timeline .number {
+    animation-name: highlight;
+    animation-duration: 240ms;
+  }
+
+  [data-reveal="visible"] > .timeline h3 {
+    animation-name: brighten;
+    animation-duration: 300ms;
+  }
+}
+
+@keyframes advance {
+  0%, 30% { transform: var(--unfilled); }
+  100% { transform: none; }
+}
+
+@keyframes arrive {
+  0% { border-color: var(--text-tertiary); background: var(--section-bg); box-shadow: none; }
+  18%, 100% {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    box-shadow: 0 0 0 4px var(--color-primary-soft);
+  }
+}
+
+@keyframes highlight {
+  from { color: var(--text-secondary); }
+}
+
+@keyframes brighten {
+  from { color: var(--text-secondary); }
+}

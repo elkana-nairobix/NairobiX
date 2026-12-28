@@ -97,3 +97,78 @@ test('CRM provider requests carry a timeout and propagate abort without leaking 
     assert.ok(signal instanceof AbortSignal);
   } finally {globalThis.fetch = original; keys.forEach((key, index) => { if (old[index] === undefined) delete process.env[key]; else process.env[key] = old[index]; });}
 });
+
+test('general enquiries validate before CRM access and omit missing business details', async () => {
+  const sent = [];
+  const leads = load('lib/leads.ts', {
+    '@/lib/engagement': load('lib/engagement.ts'),
+    '@/lib/zoho': { createZohoLead: async data => { sent.push(data); return {ok: true}; } },
+    '@/lib/attribution': { isLeadSource: () => false },
+  });
+  const data = {First_Name:'Synthetic', Email:'test@example.org', Description:'Test message'};
+  for (const field of Object.keys(data)) {
+    assert.equal((await leads.submitLead('contact', {...data, [field]:' '})).status, 400);
+  }
+  assert.equal((await leads.submitLead('contact', {...data, Email:'invalid'})).status, 400);
+  assert.equal(sent.length, 0);
+  assert.ok((await leads.submitLead('contact', data)).success);
+  assert.equal(sent[0].Last_Name, data.First_Name);
+  assert.ok(!sent[0].First_Name && !sent[0].Phone && !sent[0].Company);
+  assert.match(sent[0].Description, /Test message/);
+});
+
+test('CRM HTTP success without a confirmed lead is not acceptance', async (t) => {
+  const keys = ['ZOHO_CLIENT_ID', 'ZOHO_CLIENT_SECRET', 'ZOHO_REFRESH_TOKEN'];
+  const old = keys.map(key => process.env[key]);
+  keys.forEach(key => { process.env[key] = 'synthetic'; });
+  t.after(() => keys.forEach((key, i) => {
+    if (old[i] === undefined) delete process.env[key];
+    else process.env[key] = old[i];
+  }));
+  const replies = [{access_token:'synthetic'}, {data:[]}, {data:[{status:'error'}]}, {data:[{status:'success'}]}];
+  t.mock.method(globalThis, 'fetch', async () => Response.json(replies.shift()));
+  const zoho = load('lib/zoho.ts');
+  for (const accepted of [false, false, true]) {
+    assert.equal((await zoho.createZohoLead({Last_Name:'Synthetic'})).ok, accepted);
+  }
+});
+
+test('Get started validates the seven fields and maps only approved commercial data', async () => {
+  const sent = [];
+  const engagement = load('lib/engagement.ts');
+  const leads = load('lib/leads.ts', {
+    '@/lib/engagement': engagement,
+    '@/lib/zoho': { createZohoLead: async data => { sent.push(data); return {ok:true}; } },
+    '@/lib/attribution': { isLeadSource: () => false },
+  });
+  const request = {
+    Lead_Reference:'NX-GS-00000000-0000-4000-a000-000000000001',
+    solutions:['digital-marketing','ai-automation'], company:'Proposed Studio', objectives:'Reach customers.',
+    name:'Synthetic Example', email:'synthetic@example.org',
+  };
+  for (const key of ['solutions','company','objectives','name','email','Lead_Reference']) {
+    assert.equal((await leads.submitLead('get-started',{...request,[key]:undefined})).status,400);
+  }
+  for (const invalid of [
+    {solutions:['guidance','crm-business-systems']}, {solutions:['unrecognized']}, {solutions:['guidance','guidance']},
+    {phone:'-------'}, {email:'not-an-email'}, {objectives:'a'.repeat(4001)}, {website:'javascript:alert(1)'},
+    {website:'https://user:password@example.org'}, {website:'ftp://example.org'}, {website:'bad link'},
+  ]) assert.equal((await leads.submitLead('get-started',{...request,...invalid})).status,400);
+  assert.equal(sent.length,0);
+  assert.ok((await leads.submitLead('get-started',{...request,Industry:'ignore',Estimated_Investment:'ignore'})).success);
+  const first = sent[0];
+  assert.equal(first.Lead_Source,'Business Opportunity');
+  assert.equal(first.Lead_Type,'Other');
+  assert.match(first.Description,/Digital Marketing, AI & Automation/);
+  assert.ok(first.Description.includes(request.objectives) && first.Description.includes('/get-started'));
+  assert.ok(!first.Phone && !first.Website && !first.Industry && !first.Estimated_Investment && !first.Solution_Needed);
+  assert.ok((await leads.submitLead('get-started',{...request,solutions:['guidance'],name:'Synthetic',
+    phone:'+44 (20) 7946 0000',website:'example.org/profile'})).success);
+  assert.equal(sent[1].Phone,'+442079460000');
+  assert.equal(sent[1].Website,'https://example.org/profile');
+  assert.equal(sent[1].Last_Name,'Synthetic');
+  assert.match(sent[1].Description,/I'm not sure yet/);
+  assert.deepEqual(engagement.initialSolutions('ai-solutions'),['ai-automation']);
+  assert.deepEqual(engagement.initialSolutions(['ai-solutions']),[]);
+  assert.deepEqual(engagement.initialSolutions('unknown'),[]);
+});

@@ -1,3 +1,4 @@
+import { engagement } from "@/lib/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -61,7 +62,7 @@ export default async function SolutionDetailPage({ params }: { params: Promise<{
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/" },
-          { name: "Growth Systems", path: "/growth-systems" },
+          { name: "Solutions", path: "/solutions" },
           { name: solution.title, path: `/solutions/${solution.id}` },
         ])}
       />
@@ -86,7 +87,7 @@ export default async function SolutionDetailPage({ params }: { params: Promise<{
             <nav aria-label="Breadcrumb">
               <ol className="flex flex-wrap items-center gap-2 text-sm text-white/55">
                 <li>
-                  <Link href="/growth-systems" className="hover:text-white">Growth Systems</Link>
+                  <Link href="/solutions" className="hover:text-white">Solutions</Link>
                 </li>
                 <li aria-hidden="true">/</li>
                 <li aria-current="page" className="text-white/80">{solution.title}</li>
@@ -110,11 +111,11 @@ export default async function SolutionDetailPage({ params }: { params: Promise<{
                   ))}
                 </ul>
                 <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:gap-4">
-                  <Button href="/business-growth-audit" variant="primary">
-                    Unlock Your Growth
+                  <Button href={engagement.href} variant="primary">
+                    {engagement.label}
                   </Button>
                   <Button href={BOOKING_URL} variant="secondary">
-                    Talk to Us →
+                    Book a consultation →
                   </Button>
                 </div>
               </div>
@@ -287,15 +288,14 @@ export default async function SolutionDetailPage({ params }: { params: Promise<{
           <div className="mx-auto max-w-2xl text-center">
             <Heading variant="display-md">See where {solution.title} fits in your business.</Heading>
             <p className="mt-5 text-lg leading-8 text-[var(--text-secondary)]">
-              The Growth Assessment looks at your business as a whole, so this solution is recommended only where it
-              belongs in your priorities.
+              Tell us what you need this solution to do and how it should fit with your existing systems.
             </p>
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-              <Button href="/business-growth-audit" variant="primary">
-                Unlock Your Growth
+              <Button href={engagement.href} variant="primary">
+                {engagement.label}
               </Button>
               <Button href={BOOKING_URL} variant="secondary">
-                Talk to Us →
+                Book a consultation →
               </Button>
             </div>
           </div>

@@ -162,12 +162,12 @@ export async function createZohoLead(data: ZohoLeadPayload) {
   // field on it, was actually accepted by Zoho.
   const record = responseData.data?.[0];
 
-  if (record && record.status !== "success") {
+  if (record?.status !== "success") {
     console.error("Integration request failed");
 
     return {
       ok: false,
-      error: `Zoho rejected the lead record (${record.code ?? "UNKNOWN"}): ${record.message ?? "no message"}.`,
+      error: `Zoho rejected the lead record (${record?.code ?? "UNKNOWN"}): ${record?.message ?? "no message"}.`,
     } as const;
   }
 

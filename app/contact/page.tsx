@@ -1,3 +1,4 @@
+import { engagement } from "@/lib/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -18,22 +19,22 @@ import { faqPageJsonLd, webPageJsonLd } from "@/lib/structured-data";
 
 const TITLE = "Contact: Start a Conversation";
 const DESCRIPTION =
-  "Tell NairobiX what is slowing growth or what you are trying to build. Unlock your growth, start a conversation, or send a general enquiry.";
+  "Tell NairobiX what is slowing growth or what you are trying to build. Discuss a project, book a consultation, or send a general enquiry.";
 
 export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: "/contact" });
 
 const LABEL = "font-mono text-[10px] uppercase tracking-[0.2em]";
 
-// Conversion hierarchy: Assessment (primary) → Consultation → general enquiry.
+// Conversion hierarchy: Project enquiry (primary) → Consultation → general enquiry.
 const PATHS = [
   {
     number: "01",
     kind: "Recommended first step",
-    title: "Unlock Your Growth",
+    title: "Discuss a project",
     forWho: "For businesses that want to clarify priorities and explore practical improvements.",
-    what: "A short set of questions about your business, priorities and biggest challenge, reviewed by the team to identify appropriate next steps.",
-    cta: "Unlock Your Growth",
-    href: "/business-growth-audit",
+    what: "Tell us about a marketing or technology need, or ask for help deciding where to begin.",
+    cta: engagement.label,
+    href: engagement.href,
     primary: true,
   },
   {
@@ -42,7 +43,7 @@ const PATHS = [
     title: "Business Growth Consultation",
     forWho: "For businesses ready to discuss a specific challenge or opportunity.",
     what: "Choose a time for a focused conversation with the team about what you're working on.",
-    cta: "Talk to Us",
+    cta: "Book a consultation",
     href: BOOKING_URL,
     primary: false,
   },
@@ -165,7 +166,7 @@ export default function ContactPage() {
                 Send us a message.
               </Heading>
               <p className="mt-5 text-base leading-7 text-[var(--text-secondary)]">
-                A few details and a little context are enough. If your question is about growth priorities or a business challenge, Unlock Your Growth gives the team useful context.
+                A few details and a little context are enough.
               </p>
               <div className="mt-10">
                 <p className={`${LABEL} text-white/50`}>What happens next</p>
@@ -222,10 +223,10 @@ export default function ContactPage() {
               <div className="mt-8 border-t border-white/10 pt-6">
                 <p className="text-sm text-white/60">Still unsure where to start?</p>
                 <Link
-                  href="/business-growth-audit"
+                  href={engagement.href}
                   className="group mt-2 inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-primary)] hover:text-white"
                 >
-                  Unlock Your Growth
+                  {engagement.label}
                   <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
                 </Link>
               </div>

@@ -5,7 +5,7 @@ export const SITE_URL = "https://www.nairobix.com";
 
 export const HOME_TITLE = "NairobiX | Growth & Digital Transformation Partner";
 export const HOME_DESCRIPTION =
-  "NairobiX unifies growth strategy, marketing, sales, CRM, automation and digital solutions into measurable systems for ambitious businesses.";
+  "NairobiX helps businesses grow and transform through marketing and technology. Explore digital marketing, web solutions, AI, automation and connected business systems.";
 
 /**
  * A page's own `openGraph` object replaces the root layout's file-convention
@@ -17,7 +17,7 @@ export const HOME_DESCRIPTION =
 function pageOgImage(path: string) {
   let route = "/opengraph-image";
   if (path === "/about") route = "/about/opengraph-image";
-  else if (path === "/growth-systems" || path.startsWith("/solutions")) route = "/growth-systems/opengraph-image";
+  else if (path === "/growth-systems" || path.startsWith("/solutions/")) route = "/growth-systems/opengraph-image";
   else if (path === "/industries" || path.startsWith("/industries/")) route = "/industries/opengraph-image";
   else if (path === "/case-studies" || path.startsWith("/case-studies/")) route = "/case-studies/opengraph-image";
   else if (path === "/insights" || path.startsWith("/insights/")) route = "/insights/opengraph-image";

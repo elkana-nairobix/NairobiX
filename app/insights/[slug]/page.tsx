@@ -1,3 +1,4 @@
+import { engagement } from "@/lib/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,7 +15,7 @@ import { OnThisPage } from "@/components/insights/OnThisPage";
 import { JsonLd } from "@/components/JsonLd";
 import { pageMetadata } from "@/lib/seo";
 import { articleJsonLd, breadcrumbJsonLd, webPageJsonLd } from "@/lib/structured-data";
-import { INSIGHTS, getInsight } from "@/lib/insights";
+import { INSIGHTS, formatInsightDate, getInsight } from "@/lib/insights";
 import { ALL_SOLUTIONS, BOOKING_URL } from "@/lib/site-data";
 
 export function generateStaticParams() {
@@ -27,10 +28,22 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!article) {
     return pageMetadata({ title: "Insight", description: "A NairobiX Insights article.", path: `/insights/${slug}` });
   }
-  return pageMetadata({ title: article.seoTitle ?? article.title, description: article.description, path: `/insights/${article.slug}` });
+  const metadata = pageMetadata({
+    title: article.seoTitle ?? article.title,
+    description: article.description,
+    path: `/insights/${article.slug}`,
+  });
+  return {
+    ...metadata,
+    openGraph: {
+      ...metadata.openGraph,
+      type: "article",
+      publishedTime: article.publishedDate,
+      section: article.category,
+    },
+  };
 }
 
-const DATE_FORMATTER = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 const LABEL = "font-mono text-[10px] uppercase tracking-[0.2em]";
 
 export default async function InsightArticlePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -97,7 +110,7 @@ export default async function InsightArticlePage({ params }: { params: Promise<{
                 <div>
                   <dt className={`${LABEL} text-white/45`}>Published</dt>
                   <dd className="mt-1.5 text-white/85">
-                    <time dateTime={article.publishedDate}>{DATE_FORMATTER.format(new Date(article.publishedDate))}</time>
+                    <time dateTime={article.publishedDate}>{formatInsightDate(article.publishedDate)}</time>
                   </dd>
                 </div>
                 <div>
@@ -226,10 +239,10 @@ export default async function InsightArticlePage({ params }: { params: Promise<{
                   <div className="mt-10 border-t border-white/10 pt-6">
                     <p className="text-sm leading-6 text-white/60">See where this applies to your business.</p>
                     <Link
-                      href="/business-growth-audit"
+                      href={engagement.href}
                       className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-primary)] hover:text-white"
                     >
-                      Unlock Your Growth <span aria-hidden="true">→</span>
+                      {engagement.label} <span aria-hidden="true">→</span>
                     </Link>
                   </div>
                 </div>
@@ -263,13 +276,13 @@ export default async function InsightArticlePage({ params }: { params: Promise<{
           tone="focus"
           eyebrow="FROM READING TO DOING"
           title="See where this applies to your business."
-          description="The Business Growth Assessment looks at how your business actually acquires, converts and serves customers, and identifies the areas worth addressing first."
+          description="Tell us what you want to change about how you reach or serve customers."
         >
-          <Button href="/business-growth-audit" variant="primary">
-            Apply This to Your Business →
+          <Button href={engagement.href} variant="primary">
+            {engagement.label}
           </Button>
           <Button href={BOOKING_URL} variant="secondary">
-            Talk to Us →
+            Book a consultation →
           </Button>
         </CTASection>
       </main>

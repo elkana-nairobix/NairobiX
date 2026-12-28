@@ -6,6 +6,8 @@ import { SITE_URL as BASE_URL } from '@/lib/seo'
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${BASE_URL}/`, changeFrequency: 'weekly', priority: 1 },
+    { url: `${BASE_URL}/solutions`, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${BASE_URL}/get-started`, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${BASE_URL}/growth-systems`, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${BASE_URL}/business-growth-audit`, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${BASE_URL}/industries`, changeFrequency: 'monthly', priority: 0.8 },
@@ -13,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE_URL}/case-studies`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${BASE_URL}/insights`, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${BASE_URL}/partnership`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${BASE_URL}/partner`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${BASE_URL}/contact`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${BASE_URL}/book`, changeFrequency: 'monthly', priority: 0.6 },
     { url: `${BASE_URL}/request-solution`, changeFrequency: 'monthly', priority: 0.5 },
@@ -38,7 +41,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const insightRoutes: MetadataRoute.Sitemap = INSIGHTS.map((article) => ({
     url: `${BASE_URL}/insights/${article.slug}`,
-    lastModified: new Date(article.publishedDate),
     changeFrequency: 'yearly',
     priority: 0.5,
   }))

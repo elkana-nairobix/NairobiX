@@ -10,7 +10,7 @@ export function OpenChatButton({
   return (
     <button
       type="button"
-      onClick={() => window.dispatchEvent(new Event("nia:open"))}
+      onClick={(event) => event.currentTarget.dispatchEvent(new Event("nia:open", { bubbles: true }))}
       className={className}
       {...props}
     >

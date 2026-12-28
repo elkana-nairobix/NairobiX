@@ -1,0 +1,232 @@
+.feature {
+  display: grid;
+  gap: 22px;
+  margin-top: 26px;
+  --rule: 1px solid rgb(255 255 255 / 14%);
+}
+
+.list {
+  display: grid;
+  grid-auto-rows: 1fr;
+  position: relative;
+  border-bottom: var(--rule);
+  height: 100%;
+}
+
+.marker {
+  position: absolute;
+  width: 3px;
+  height: 25%;
+  background: var(--color-primary);
+}
+
+.tab {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  text-align: left;
+  align-items: center;
+  gap: 12px;
+  border-top: var(--rule);
+  padding: 10px 6px 10px 13px;
+  min-height: 62px;
+  cursor: pointer;
+  color: #d0d2d4;
+  scroll-margin-block: 90px;
+}
+
+.tab:hover, .tab[aria-selected="true"] {
+  color: white;
+  background: linear-gradient(90deg, #ffffff0c, transparent);
+}
+
+.tab:focus-visible, .panel:focus-visible {
+  outline: 2px solid #ff974d;
+  outline-offset: -2px;
+}
+
+.label, .number, .legend {
+  display: block;
+  font: 500 10px/1.4 var(--font-geist-mono), monospace;
+  letter-spacing: .16em;
+  color: #adb4ba;
+}
+
+.headline {
+  display: block;
+  margin-top: 4px;
+  font: 500 clamp(17px, 4.9vw, 24px)/1.18 var(--font-fraunces), serif;
+  letter-spacing: -.025em;
+}
+
+.tab svg {
+  color: #90999f;
+  transform: rotate(90deg);
+}
+
+.tab[aria-selected="true"] :is(.number, svg), .legend {
+  color: var(--color-primary);
+}
+
+.tab[aria-selected="true"] .label {
+  color: #f1f1f1;
+}
+
+.panels {
+  display: grid;
+}
+
+/* Reserve the longest description's space, mounting just the selected drawing. */
+.panel {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  scroll-margin-block: 90px;
+}
+
+.panel[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.legend span {
+  color: #bdc4ca;
+}
+
+.detail p {
+  font-size: 15px;
+  line-height: 1.55;
+  margin-top: 8px;
+  color: #d8dce0;
+  max-width: 49ch;
+}
+
+.figure {
+  width: min(100%, 400px);
+  aspect-ratio: 480 / 220;
+  align-self: center;
+  background: radial-gradient(ellipse, #ffffff08, transparent 72%);
+}
+
+.figure .drawing {
+  animation: none;
+  transform: none;
+  opacity: 1;
+}
+
+.task { transform: translate(137px, 181px); }
+
+.drawing svg {
+  display: block;
+  width: 100%;
+}
+
+@media (max-width: 374px) {
+  .tab {
+    gap: 7px;
+    padding-inline: 9px 2px;
+  }
+
+  .headline { font-size: clamp(16px, 4.8vw, 18px); }
+}
+
+@media (min-width: 768px) {
+  .feature {
+    grid-template-columns: 51% 49%;
+    gap: 0;
+    margin-top: 36px;
+  }
+
+  .panels {
+    border-left: var(--rule);
+    padding-left: clamp(26px, 4vw, 64px);
+  }
+
+  .panel {
+    justify-content: center;
+    flex-direction: column-reverse;
+    gap: 24px;
+    padding-block: 10px;
+  }
+
+  .figure { width: min(100%, 515px); }
+  .detail { min-height: 118px; }
+
+  .detail p { font-size: clamp(16px, 1.38vw, 19px); }
+
+  .tab {
+    gap: clamp(14px, 2vw, 30px);
+    min-height: clamp(84px, 7.4vw, 104px);
+    padding: 14px clamp(16px, 2.2vw, 36px) 14px 20px;
+  }
+
+  .label, .number, .legend { font-size: 11px; }
+
+  .headline {
+    margin-top: 7px;
+    font-size: clamp(21px, 2.28vw, 32px);
+  }
+
+  .tab svg { transform: none; }
+  .tab[aria-selected="true"] svg { transform: translateX(5px); }
+}
+
+.selector:focus-within {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feature .selector {
+    animation: none;
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marker, .tab svg { transition: transform 420ms cubic-bezier(.2,.72,.24,1); }
+  .tab { transition: color 180ms; }
+
+  .panel[aria-hidden="false"] .detail, .drawing[data-reveal="visible"] svg {
+    animation: appear 380ms ease-out;
+  }
+
+  .drawing[data-reveal="visible"] :is(.signal, .expand) {
+    transform-origin: center;
+    animation: widen 780ms cubic-bezier(.22,.68,.26,1);
+  }
+
+  .drawing[data-reveal="visible"] .fragment {
+    animation: gather 730ms ease-out;
+  }
+
+  .drawing[data-reveal="visible"] .task {
+    offset-path: path("M151 91 H373 V164 Q373 181 356 181 H137");
+    transform: none;
+    offset-distance: 100%;
+    animation: return 900ms ease-in-out;
+  }
+}
+
+@keyframes appear {
+  from { opacity: .45; }
+}
+
+@keyframes widen {
+  from { transform: scale(.56); opacity: .25; }
+}
+
+@keyframes gather {
+  from { transform: translate(-28px, -9px); opacity: .4; }
+}
+
+@keyframes return {
+  from { offset-distance: 0%; }
+}

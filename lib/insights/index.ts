@@ -52,8 +52,17 @@ function withReadingTime(article: InsightArticleInput): InsightArticle {
   return { ...article, wordCount, readTime: `${minutes} min read` };
 }
 
-/** Editorial order: the featured article first, then the library. */
-export const INSIGHTS: InsightArticle[] = [
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+});
+
+export function formatInsightDate(date: string) {
+  return dateFormat.format(new Date(date));
+}
+
+// Static pages publish on rebuild. Compare ISO calendar dates in Nairobi.
+const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Nairobi" }).format(new Date());
+const articles: InsightArticleInput[] = [
   leadsButLostSales,
   whatsappIsNotACrm,
   marketingSalesCrmOneSystem,
@@ -61,7 +70,12 @@ export const INSIGHTS: InsightArticle[] = [
   aiInASmallBusiness,
   yourWebsiteIsNotABrochure,
   crmVsSpreadsheetVsWhatsapp,
-].map(withReadingTime);
+];
+
+export const INSIGHTS = articles
+  .filter((article) => !article.draft && article.publishedDate <= today)
+  .sort((a, b) => b.publishedDate.localeCompare(a.publishedDate))
+  .map(withReadingTime);
 
 export const FEATURED_INSIGHT_SLUG = leadsButLostSales.slug;
 

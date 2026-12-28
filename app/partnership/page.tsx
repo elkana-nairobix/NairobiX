@@ -172,7 +172,7 @@ export default function PartnershipPage() {
     <>
       <JsonLd data={webPageJsonLd({ name: TITLE, description: DESCRIPTION, path: "/partnership" })} />
       <SiteHeader />
-      <main className="bg-[#0b0b0d] text-white">
+      <main id="main-content" className="bg-[#0b0b0d] text-white">
         {/* 01 — Hero */}
         <section className="border-b border-white/10 bg-[#08090a]">
           <Container className="py-14 sm:py-18 lg:py-24">

@@ -32,7 +32,6 @@ const nextConfig: NextConfig = {
       ...caseStudyRedirects,
       { source: "/privacy", destination: "/privacy-policy", permanent: true },
       { source: "/terms", destination: "/terms-of-service", permanent: true },
-      { source: "/solutions", destination: "/growth-systems", permanent: true },
       {
         source: "/:path*",
         destination: "https://www.nairobix.com/:path*",

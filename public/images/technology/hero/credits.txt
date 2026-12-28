@@ -1,0 +1,139 @@
+NairobiX — Technology credits
+
+The platforms in the Connected Business System are examples of tools for
+each capability. Inclusion does not indicate a partnership, certification,
+endorsement or completed client implementation.
+
+Vercel, the Vercel design, Next.js and related marks, designs and logos are trademarks or registered trademarks of Vercel, Inc. or its affiliates in the US and other countries.
+
+Zoho, Zoho CRM and Zoho One are trademarks of Zoho Corporation Private Limited and/or its affiliates.
+
+WordPress is a trademark of the WordPress Foundation. The n8n, Make and
+Zapier marks and all other product names belong to their respective owners.
+
+Artwork and identity references
+
+Google Ads
+https://www.gstatic.com/images/branding/productlogos/ads/v5/192px.svg
+
+Meta Ads (existing artwork, identity reference)
+https://www.meta.com/brand/resources/meta/company-brand/
+
+LinkedIn Ads
+https://content.linkedin.com/content/dam/me/business/en-us/amp/xbu/linkedin-revised-brand-guidelines/logos/in-logo.zip
+
+X Ads
+https://abs.twimg.com/responsive-web/client-web/icon-ios.77d25eba.png
+
+Next.js (existing artwork, identity reference)
+https://vercel.com/geist/brands
+
+WordPress (existing artwork, identity reference)
+https://wordpress.org/about/logos/
+
+Shopify (existing artwork, identity reference)
+https://www.shopify.com/brand-assets
+
+Zoho CRM
+https://www.zoho.com/sites/zweb/images/brandingkit/product-icons.zip
+
+HubSpot (existing artwork, identity reference)
+https://www.hubspot.com/newsroom
+
+Salesforce
+https://wp.sfdcdigital.com/en-in/wp-content/uploads/sites/21/2025/12/Salesforce_Corporate_Logo_RGB.png?w=1024
+
+n8n (existing artwork, identity reference)
+https://guidelines.n8n.design/logo
+
+Make (existing artwork, identity reference)
+https://www.make.com/en/press
+
+Zapier (existing artwork, identity reference)
+https://brand.zapier.com/
+
+OpenAI (existing artwork, identity reference)
+https://openai.com/brand/
+
+Claude
+https://claude.com/icon.png
+
+Gemini
+https://www.gstatic.com/lamda/images/gemini_sparkle_4g_512_lt_f94943af3be039176192d.png
+
+Zoho One
+https://www.zoho.com/sites/zweb/images/brandingkit/product-icons.zip
+
+Microsoft 365
+https://upload.wikimedia.org/wikipedia/commons/0/0e/Microsoft_365_%282022%29.svg
+
+Google Workspace (existing artwork, identity reference)
+https://workspace.google.com/
+
+Google Analytics
+https://www.gstatic.com/images/branding/productlogos/google_analytics/v6/192px.svg
+
+Data Studio
+https://ssl.gstatic.com/analytics-lego/svg/ic_data_studio.svg
+
+Microsoft Power BI
+https://raw.githubusercontent.com/microsoft/PowerBI-Icons/main/SVG/Power-BI.svg
+
+Google Search Console
+https://gstatic.com/search-console/scfe/logo_search_console.svg
+
+Microsoft Clarity
+https://clarity.microsoft.com/blog/wp-content/uploads/2025/02/siteIcon.png
+
+PageSpeed Insights
+https://www.gstatic.com/pagespeed/insights/ui/logo/favicon_48.png
+
+Artwork notes
+
+LinkedIn uses InBug-White.png. Zoho uses crm-128.png and zoho-one-128.png.
+The Google Workspace website uses the Google G as its site icon.
+Data Studio naming    https://docs.cloud.google.com/data-studio/welcome
+Search Console uses the symbol group from the Google lockup, without text.
+Raster reductions retain the original colours and proportions.
+Microsoft 365 artwork by Microsoft Corporation via Wikimedia Commons
+https://commons.wikimedia.org/wiki/File:Microsoft_365_(2022).svg
+
+Power BI artwork © Microsoft and contributors, SVG metadata removed.
+https://github.com/microsoft/PowerBI-Icons#legal-notices
+Creative Commons Attribution 4.0 https://creativecommons.org/licenses/by/4.0/
+Microsoft names and logos may be registered trademarks of Microsoft in the
+United States and other countries. The content licence excludes trademark rights.
+
+Brand terms
+
+These references identify the products. They confer no right to redistribute
+the marks or use them in advertising. Separate authorisation may be required.
+https://about.google/brand-resource-center/guidance/
+https://brand.linkedin.com/in-logo
+https://about.x.com/en/who-we-are/brand-toolkit
+https://www.shopify.com/legal/trademarks
+https://www.zoho.com/trademark-usage-guidelines.html
+https://www.hubspot.com/partners/promotion-guidelines
+https://www.salesforce.com/news/media-library/
+https://www.anthropic.com/legal
+https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks
+https://wordpressfoundation.org/trademark-policy/
+https://zapier.com/legal/trademark-notice
+
+Systems & Technology
+
+These logos identify technology examples. All marks belong to their
+respective owners. Their appearance does not imply a partnership,
+certification, endorsement or completed implementation.
+
+Additional artwork and brand references
+https://www.meta.com/brand/resources/whatsapp/whatsapp-brand/
+https://www.anthropic.com/press-kit
+https://www.docker.com/company/newsroom/media-resources/
+https://www.figma.com/using-the-figma-brand/
+https://firebase.google.com/brand-guidelines
+https://flutter.dev/brand
+https://www.postgresql.org/about/policies/trademarks/
+https://react.dev/
+https://tailwindcss.com/brand
+https://github.com/pheralb/svgl

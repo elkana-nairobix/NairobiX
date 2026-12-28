@@ -1,3 +1,4 @@
+import { engagement } from "@/lib/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -162,20 +163,19 @@ export default function CaseStudiesPage() {
           </div>
         </Section>
 
-        {/* Assessment */}
+        {/* Next step */}
         <Section tone="focus" seam="signal">
           <div className="mx-auto max-w-2xl text-center">
             <Heading variant="display-md">Give us your business problem. This is how we&apos;ll think about it.</Heading>
             <p className="mt-5 text-lg leading-8 text-[var(--text-secondary)]">
-              The Business Growth Assessment starts the same way every case here does: with your context, your
-              constraints and what you&apos;re trying to achieve.
+              Tell us about your context, your constraints and what you’re trying to achieve.
             </p>
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-              <Button href="/business-growth-audit" variant="primary">
-                Unlock Your Growth
+              <Button href={engagement.href} variant="primary">
+                {engagement.label}
               </Button>
               <Button href={BOOKING_URL} variant="secondary">
-                Talk to Us →
+                Book a consultation →
               </Button>
             </div>
           </div>

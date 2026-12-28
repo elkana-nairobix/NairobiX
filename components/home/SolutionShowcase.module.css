@@ -1,0 +1,182 @@
+.section {
+  scroll-margin-top: 72px;
+}
+
+.section[id]::before {
+  background-size: 50% 100%, 100% 100%;
+}
+
+.grid {
+  grid-template-columns: minmax(0, 1fr);
+  display: grid;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.panel {
+  width: 100%;
+  scroll-margin-block: 88px;
+  display: flex;
+  align-items: flex-end;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius-image);
+  min-height: 250px;
+  aspect-ratio: 1.55;
+  padding: clamp(20px, 2.2vw, 32px);
+  background: #161819;
+}
+
+.panel img {
+  object-fit: cover;
+  z-index: -2;
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #040506fa, #040506c9 30%, #04050600 72%);
+  z-index: -1;
+}
+
+.copy :is(h2, h3) {
+  font-size: clamp(22px, 2.25vw, 32px);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.copy span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.copy span::before {
+  content: "";
+  width: 18px;
+  height: 1px;
+  background: var(--color-primary);
+}
+
+.arrow {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgb(8 10 12 / 65%);
+}
+
+.all {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-height: 44px;
+  margin: 18px 0 0 auto;
+  font-size: 14px;
+}
+
+.all svg {
+  width: 15px;
+  color: var(--color-primary);
+}
+
+.section a:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 4px;
+}
+
+.panel:is(:hover, :focus-visible) .arrow {
+  color: #080b0e;
+  background: var(--color-primary);
+}
+
+.all:is(:hover, :focus-visible) {
+  color: var(--color-primary);
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .panel {
+    aspect-ratio: 2;
+    min-height: 270px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel img {
+    transition: transform 600ms ease;
+  }
+
+  .section svg, .arrow {
+    transition: transform 250ms ease, background-color 250ms ease, color 250ms ease;
+  }
+
+  .panel:is(:hover, :focus-visible) img {
+    transform: scale(1.035);
+  }
+
+  .section a:is(:hover, :focus-visible) svg:not(.voice) {
+    transform: translate(2px, -2px);
+  }
+}
+
+.voice {
+  position: absolute;
+  top: 37%;
+  left: 65%;
+  width: 19%;
+  color: white;
+  filter: drop-shadow(0 1px 3px #1d110b);
+}
+
+@media (min-width: 768px) {
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+
+  .grid {
+    grid-column: 1 / -1;
+  }
+
+  .all {
+    grid-area: 1 / 2;
+    margin: 0;
+  }
+}
+
+/* Keep a focused link visible without restarting Reveal on blur. */
+.grid > div:focus-within {
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid > div[data-reveal] {
+    animation: none;
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (max-width: 359px) {
+  .panel {
+    padding: 16px;
+  }
+
+  .copy :is(h2, h3) {
+    font-size: 20px;
+  }
+}

@@ -1,3 +1,4 @@
+import { engagement } from "@/lib/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -98,11 +99,11 @@ export default async function IndustryDetailPage({ params }: { params: Promise<{
               </Heading>
               <p className="mt-6 text-lg leading-8 text-white/80">{industry.challenge}</p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:gap-4">
-                <Button href="/business-growth-audit" variant="primary">
-                  Unlock Your Growth
+                <Button href={engagement.href} variant="primary">
+                  {engagement.label}
                 </Button>
                 <Button href={BOOKING_URL} variant="secondary">
-                  Talk to Us →
+                  Book a consultation →
                 </Button>
               </div>
             </div>
@@ -235,15 +236,14 @@ export default async function IndustryDetailPage({ params }: { params: Promise<{
           <div className="mx-auto max-w-2xl text-center">
             <Heading variant="display-md">See what your business needs first.</Heading>
             <p className="mt-5 text-lg leading-8 text-[var(--text-secondary)]">
-              The Growth Assessment starts from how your business actually works, and identifies which systems matter most
-              right now.
+              Tell us how your business works today and where you need support.
             </p>
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-              <Button href="/business-growth-audit" variant="primary">
-                See What Your Business Needs →
+              <Button href={engagement.href} variant="primary">
+                {engagement.label}
               </Button>
               <Button href={BOOKING_URL} variant="secondary">
-                Talk to Us →
+                Book a consultation →
               </Button>
             </div>
           </div>

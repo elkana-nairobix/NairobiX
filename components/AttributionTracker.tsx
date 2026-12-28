@@ -6,7 +6,7 @@ import { captureAttribution, captureTouch } from "@/lib/attribution";
 import { trackEvent } from "@/lib/analytics";
 import { hasMarketingConsent } from "@/lib/cookie-consent";
 
-const CTA_PATHS = ["/business-growth-audit", "/book", "/contact", "/request-solution"];
+const CTA_PATHS = ["/get-started", "/business-growth-audit", "/book", "/contact", "/request-solution"];
 
 /** Consent-aware acquisition attribution and delegated CTA analytics. */
 export function AttributionTracker() {

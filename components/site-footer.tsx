@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { OpenChatButton } from "@/components/open-chat-button";
-import { CONTACT_EMAIL, FOOTER_LINKS, SOCIAL_LINKS } from "@/lib/site-data";
+import { footerLinks } from "@/lib/navigation";
+import { CONTACT_EMAIL, SOCIAL_LINKS } from "@/lib/site-data";
 import { LEGAL_DOCUMENTS, LEGAL_ORDER } from "@/lib/legal/documents";
 import { CookiePreferencesButton } from "@/components/privacy/CookieConsent";
 
@@ -59,70 +59,33 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-white/10 bg-[#030304]">
       <div className="mx-auto max-w-7xl px-4 pb-10 pt-14 sm:px-6 lg:px-8 lg:pt-16">
-        <div className="grid gap-10 lg:grid-cols-[1.5fr_0.9fr_0.9fr_1fr_1.1fr]">
-          <div>
-            <div className="mb-4 flex items-center gap-2 text-white">
-              <Image
-                src="/images/NairobiX-logo.png"
-                alt="NairobiX"
-                width={32}
-                height={32}
-                className="h-6 w-auto object-contain sm:h-7"
-              />
-              <span className="text-lg font-bold sm:text-xl">Nairobi<span className="text-[var(--color-primary)]">X</span></span>
-            </div>
-            <p className="max-w-xs text-sm leading-7 text-[var(--text-secondary)]">
-              Growth and digital transformation, handled as one connected system.
+        <div className="grid gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-[1.35fr_1.1fr_1fr_.7fr_.95fr]">
+          <div className="sm:col-span-3 lg:col-span-1">
+            <Link href="/" aria-label="NairobiX home" className="mb-4 inline-flex items-center gap-2 text-white">
+              <Image src="/images/NairobiX-logo.png" alt="" width={32} height={32} className="h-7 w-auto" />
+              <span className="text-xl font-bold">Nairobi<span className="text-[var(--color-primary)]">X</span></span>
+            </Link>
+            <p className="max-w-xs text-base font-medium text-balance text-white">Growth &amp; Digital Transformation Partner</p>
+            <p className="mt-3 max-w-xs text-sm leading-6 text-[var(--text-secondary)]">
+              Helping businesses grow and transform through marketing and technology.
             </p>
-            <a
-              href={`mailto:${CONTACT_EMAIL}`}
-              className="mt-2 inline-block py-2 text-sm font-medium text-[var(--text-secondary)] transition-colors duration-200 hover:text-white"
-            >
-              {CONTACT_EMAIL}
-            </a>
           </div>
-
-          <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-[var(--text-tertiary)]">Growth Systems</p>
-            <ul className="-my-1 text-sm text-[var(--text-secondary)]">
-              {FOOTER_LINKS.solutions.map((item) => (
-                <li key={item.label}>
-                  <Link href={item.href} className="inline-block py-2.5 transition-colors duration-200 hover:text-white">{item.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-[var(--text-tertiary)]">Company</p>
-            <ul className="-my-1 text-sm text-[var(--text-secondary)]">
-              {FOOTER_LINKS.company.map((item) => (
-                <li key={item.label}>
-                  <Link href={item.href} className="inline-block py-2.5 transition-colors duration-200 hover:text-white">{item.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-[var(--text-tertiary)]">Start</p>
-            <ul className="-my-1 text-sm text-[var(--text-secondary)]">
-              {FOOTER_LINKS.start.map((item) => (
-                <li key={item.label}>
-                  {item.chat ? (
-                    <OpenChatButton className="inline-block py-2.5 text-left transition-colors duration-200 hover:text-white">{item.label}</OpenChatButton>
-                  ) : (
-                    <a href={item.href} target={item.external ? "_blank" : undefined} rel={item.external ? "noopener noreferrer" : undefined} className="inline-block py-2.5 transition-colors duration-200 hover:text-white">
-                      {item.label}
-                    </a>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-[var(--text-tertiary)]">Social</p>
+          {Object.entries(footerLinks).map(([title, links]) => (
+            <nav key={title} aria-label={title}>
+              <h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-white">{title}</h2>
+              <ul className="text-sm text-[var(--text-secondary)]">
+                {links.map(({ label, href }) => (
+                  <li key={href}>
+                    <Link href={href} target={href.startsWith("https:") ? "_blank" : undefined}
+                      rel={href.startsWith("https:") ? "noopener noreferrer" : undefined}
+                      className="inline-block py-2.5 transition-colors hover:text-[var(--color-primary)]">{label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+          <div className="sm:col-span-3 lg:col-span-1">
+            <h2 className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-white">Connect</h2>
             <div className="flex flex-wrap gap-3">
               {SOCIAL_LINKS.map((link) => (
                 <a
@@ -137,12 +100,13 @@ export function SiteFooter() {
                 </a>
               ))}
             </div>
+            <a href={`mailto:${CONTACT_EMAIL}`} className="mt-2 inline-block py-2 text-sm text-[var(--text-secondary)] hover:text-white">{CONTACT_EMAIL}</a>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-[var(--text-tertiary)] sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 NairobiX. All rights reserved.</p>
-          <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-5">
+        <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm text-[var(--text-tertiary)] lg:flex-row lg:items-center lg:justify-between">
+          <p>© {new Date().getFullYear()} NairobiX. A brand of Zelqorin Technologies.</p>
+          <nav aria-label="Legal" className="flex flex-wrap items-center gap-x-5 pr-14">
             {LEGAL_ORDER.map((key) => (
               <Link key={key} href={LEGAL_DOCUMENTS[key].href} className="inline-block py-2.5 transition-colors duration-200 hover:text-white">
                 {LEGAL_DOCUMENTS[key].title}

@@ -1,3 +1,4 @@
+import { engagement } from "@/lib/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
@@ -55,7 +56,7 @@ export default function IndustriesPage() {
               <Button href="#index" variant="primary" className="min-h-12">
                 Find your context →
               </Button>
-              <Button href="/business-growth-audit" variant="secondary" className="min-h-12">
+              <Button href={engagement.href} variant="secondary" className="min-h-12">
                 See what your business needs →
               </Button>
             </div>
@@ -162,12 +163,11 @@ export default function IndustriesPage() {
           <div className="mx-auto max-w-2xl text-center">
             <Heading variant="display-md">Start with your business, not a category.</Heading>
             <p className="mt-5 text-lg leading-8 text-[var(--text-secondary)]">
-              Whether or not your industry is listed here, the Business Growth Assessment starts from how your
-              business actually works, and identifies what is worth addressing first.
+              Tell us how your business works and what you want to improve, even if your industry isn’t listed here.
             </p>
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-              <Button href="/business-growth-audit" variant="primary">
-                See what your business needs →
+              <Button href={engagement.href} variant="primary">
+                {engagement.label}
               </Button>
               <Button href={BOOKING_URL} variant="secondary">
                 Talk to NairobiX →

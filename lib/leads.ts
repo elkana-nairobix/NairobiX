@@ -1,3 +1,4 @@
+import { choices, validateRequest } from "@/lib/engagement";
 import { createZohoLead } from "@/lib/zoho";
 import { FALLBACK_LEAD_SOURCE, isLeadSource } from "@/lib/attribution";
 
@@ -6,6 +7,7 @@ export const VALID_FORM_TYPES = [
   "request-solution",
   "partner",
   "contact",
+  "get-started",
 ] as const;
 
 export type LeadFormType = (typeof VALID_FORM_TYPES)[number];
@@ -209,6 +211,8 @@ function mapLeadPayload(formType: string, data: Record<string, unknown>) {
   if (formType === "contact") {
     return {
       ...base,
+      // A single supplied name occupies Zoho’s mandatory surname slot only.
+      ...(!base.Last_Name ? { Last_Name: base.First_Name, First_Name: undefined } : {}),
       Lead_Type: "General Enquiry",
       Lead_Source: "General Inquiry",
       Rating: "Active",
@@ -353,14 +357,36 @@ export async function submitLead(
     return { success: false, error: "Unsupported form type.", status: 400 };
   }
 
-  const validation = validateForm(formType, data);
-
-  if (!validation.valid) {
-    return { success: false, error: validation.error ?? "Invalid submission.", status: 400 };
+  let payload: Record<string, string | string[] | undefined>;
+  if (formType === "get-started") {
+    const { errors, values } = validateRequest(data);
+    const reference = sanitizeString(data.Lead_Reference);
+    if (Object.keys(errors).length || !/^NX-GS-[a-f0-9-]{36}$/i.test(reference)) {
+      return { success: false, error: "Please check your request details.", status: 400 };
+    }
+    const [first, ...rest] = values.name.split(/\s+/);
+    const interests = choices.filter(choice => values.solutions.includes(choice.id)).map(choice => choice.title);
+    // Use the existing commercial classification. Keep display names out of Zoho picklists.
+    payload = mapLeadPayload("request-solution", {
+      First_Name: rest.length ? first : "",
+      Last_Name: rest.length ? rest.join(" ") : first,
+      Company: values.company,
+      Email: values.email,
+      Phone: values.phone,
+      Website: values.website,
+      Source_Page: "/get-started",
+      Lead_Reference: reference,
+      Description: `Get started — ${interests.join(", ")}\n\n${values.objectives}`,
+    });
+    // No attribution or referral data is collected for this form.
+    delete payload.Marketing_Channel;
+  } else {
+    const validation = validateForm(formType, data);
+    if (!validation.valid) {
+      return { success: false, error: validation.error ?? "Invalid submission.", status: 400 };
+    }
+    payload = mapLeadPayload(formType, data);
   }
-
-  const payload = mapLeadPayload(formType, data);
-
 
   const result = await createZohoLead(payload);
 

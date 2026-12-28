@@ -1,0 +1,89 @@
+.photo {
+  position: relative;
+  container-type: inline-size;
+}
+
+.photo img {
+  object-position: center 24%;
+}
+
+/* Observe only the line. The photograph and goals are always visible. */
+.photo .connection {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+
+.connection path {
+  stroke: var(--color-primary);
+  stroke-opacity: 0.75;
+  stroke-width: 0.22;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .connection[data-reveal="hidden"] path {
+    opacity: 0;
+  }
+
+  .connection[data-reveal="visible"] path {
+    stroke-dasharray: 1;
+    animation: connect 1.3s ease-in-out;
+  }
+}
+
+@keyframes connect {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+.goal {
+  position: absolute;
+  transform: translateY(-50%);
+  left: calc(6% - 11px);
+  max-width: 45%;
+  padding: 6px 9px 6px 22px;
+  border-radius: 4px;
+  background: rgb(7 7 7 / 80%);
+  backdrop-filter: blur(2px);
+  font-size: clamp(11px, 2.2cqw, 13px);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.goal::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--color-primary);
+  background: #121212;
+}
+
+.goal[data-side="right"] {
+  left: auto;
+  right: calc(6% - 11px);
+  padding-inline: 9px 22px;
+  text-align: right;
+}
+
+.goal[data-side="right"]::before {
+  left: auto;
+  right: 8px;
+}
+
+@container (width < 460px) {
+  .connection path {
+    stroke-width: 0.3;
+  }
+
+  .goal {
+    max-width: max(116px, 37%);
+    padding-block: 4px;
+  }
+}

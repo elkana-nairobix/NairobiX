@@ -1,0 +1,113 @@
+.section {
+  background: var(--color-surface);
+  padding-block: clamp(44px, 5vw, 76px) clamp(24px, 3vw, 52px);
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 32px;
+  height: 1px;
+  background: var(--color-primary);
+}
+
+.ribbon {
+  --scale: .68;
+  --gap: 44px;
+  margin-top: clamp(30px, 3vw, 52px);
+}
+
+.viewport {
+  overflow-x: auto;
+  scrollbar-color: #818181 transparent;
+  scrollbar-width: thin;
+}
+
+.ribbon[data-motion="true"] .viewport {
+  overflow: hidden;
+  overflow: clip;
+  mask-image: linear-gradient(90deg, transparent, black 4%, black 96%, transparent);
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  padding-block: 8px;
+}
+
+.track ul {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  min-width: 100vw;
+  flex: none;
+  gap: var(--gap);
+  padding-inline: calc(var(--gap) / 2);
+}
+
+.track li {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: calc(14px * var(--scale));
+  white-space: nowrap;
+  font: 500 calc(34px * var(--scale))/1.15 var(--font-geist-sans), sans-serif;
+  letter-spacing: -.035em;
+}
+
+/* Discount the empty top and bottom of Figma's 1024 × 640 canvas. */
+.paddedWordmark { margin-block: calc(-40px * var(--scale)); }
+
+.track img {
+  display: block;
+  flex: none;
+  height: auto;
+}
+
+.controls {
+  display: flex;
+  justify-content: flex-start;
+  min-height: 44px;
+  margin-top: 12px;
+}
+
+.controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.controls button:hover { color: white; }
+.controls button:focus-visible, .viewport:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.viewport:focus-visible { outline-offset: -2px; }
+
+@media (min-width: 640px) {
+  /* Leave room for the fixed site launcher at the lower right. */
+  .controls {
+    justify-content: flex-end;
+    padding-right: clamp(0px, 700px - 50vw, 72px);
+  }
+
+  .ribbon { --scale: .82; --gap: 64px; }
+}
+
+@media (min-width: 1024px) {
+  .ribbon { --scale: 1; --gap: clamp(76px, 6.4vw, 100px); }
+}
+
+@media (min-width: 1600px) {
+  .ribbon { --scale: 1.14; --gap: 108px; }
+}
