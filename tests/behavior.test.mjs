@@ -355,3 +355,74 @@ test('record rejection, HTTP errors and ambiguous timeouts never trigger replay'
   await assert.rejects(zoho.createZohoLead({}),{name:'TimeoutError'});
   assert.equal(calls,5);
 });
+
+test('lead route separates OAuth, CRM and confirmation failures without logging provider or visitor data', async t => {
+  const privateText = 'PRIVATE_VISITOR_DATA';
+  const replies = [
+    () => Response.json({error:'invalid_client',error_description:privateText},{status:400}),
+    () => Response.json({access_token:privateText,api_domain:'https://www.zohoapis.com'}),
+    () => Response.json({access_token:privateText}),
+    () => Response.json({code:'OAUTH_SCOPE_MISMATCH',message:privateText},{status:401}),
+    () => Response.json({data:[{status:'error',code:'INVALID_DATA',details:{api_name:'Lead_Type',value:privateText}}]}),
+    () => Response.json({data:[{status:'error',code:privateText,details:{api_name:privateText}}]},{status:400}),
+    () => Response.json({data:[{status:'success',code:'SUCCESS',details:{}}]}),
+    () => { throw new Error(privateText); },
+    () => Response.json({data:[{status:'success',code:'SUCCESS',details:{id:'123'}}]},{status:201}),
+  ];
+  const writes = [];
+  const zoho = mockCRM(t,async (url, options) => {
+    if (url.endsWith('/Leads')) writes.push(JSON.parse(options.body).data[0]);
+    return replies.shift()();
+  });
+  const leads = load('lib/leads.ts', {
+    '@/lib/engagement':load('lib/engagement.ts'), '@/lib/partnership':{}, '@/lib/attribution':{}, '@/lib/zoho':zoho,
+  });
+  const route = load('app/api/leads/route.ts', {
+    '@/lib/public-request':load('lib/public-request.ts'), 'next/server':next, '@/lib/leads':leads,
+    '@/lib/meta-capi':{requestContext:()=>({})},
+  });
+  const logs = [];
+  t.mock.method(console,'error',(...args)=>logs.push(args));
+  const submit = (service=false) => route.POST(req(JSON.stringify({
+    formType:service?'get-started':'general-enquiry',
+    Lead_Reference:(service?'NX-GS-':'NX-GE-')+crypto.randomUUID(),
+    name:'Mary Jane Wanjiku', email:'test@example.org', message:privateText,
+    ...(service && {company:privateText,objectives:privateText,solutions:['web-digital-solutions','crm-business-systems']}),
+  })));
+  const ids = new Set();
+  async function check(status, stage, upstreamStatus, zohoCode, field, service=false) {
+    const response = await submit(service);
+    assert.equal(response.status,status);
+    const [label,entry] = logs.at(-1);
+    assert.equal(label,'Zoho CRM submission failed');
+    const {correlationId,...rest} = entry;
+    assert.match(correlationId,/^[0-9a-f-]{36}$/);
+    assert.ok(!ids.has(correlationId));
+    ids.add(correlationId);
+    assert.deepEqual(rest,{formType:service?'get-started':'general-enquiry',stage,upstreamStatus,zohoCode,field});
+    assert.doesNotMatch(await response.text(),/PRIVATE|Zoho|invalid_client|INVALID_DATA|MISMATCH|Lead_Type/);
+  }
+  delete process.env.ZOHO_REFRESH_TOKEN;
+  await check(422,'configuration');
+  process.env.ZOHO_REFRESH_TOKEN = 'test';
+  await check(422,'oauth_refresh',400,'invalid_client');
+  await check(422,'oauth_region',200);
+  await check(422,'crm_request',401,'OAUTH_SCOPE_MISMATCH');
+  await check(422,'crm_record',200,'INVALID_DATA','Lead_Type',true);
+  await check(500,'crm_record',400);
+  await check(500,'crm_confirmation',200);
+  await check(500,'crm_request');
+  assert.equal((await submit()).status,200);
+  assert.equal(logs.length,8);
+  assert.doesNotMatch(JSON.stringify(logs),/PRIVATE|Wanjiku|example.org/);
+  assert.deepEqual(writes[1].Solutions_of_Interest,['Web & Digital Solutions','CRM & Business Systems']);
+  assert.equal(writes[1].First_Name,'Mary Jane');
+  assert.equal(writes[1].Last_Name,'Wanjiku');
+  assert.equal(writes[1].Lead_Type,'Service Request');
+  assert.equal(writes[0].Lead_Type,'General Enquiry');
+  assert.equal(writes[0].Lead_Source,'Website');
+  assert.equal(writes[0].Lead_Status,'New');
+  assert.equal(writes[0].Layout.id,'7524557000000091055');
+  assert.equal(writes.length,6);
+  assert.equal(replies.length,0);
+});

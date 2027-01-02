@@ -438,7 +438,10 @@ export async function submitLead(
   const result = await createZohoLead(payload, layout);
 
   if (!result.ok) {
-    console.error("Zoho CRM submission failed", { formType });
+    const { stage, upstreamStatus, zohoCode, field } = result.diagnostic;
+    console.error("Zoho CRM submission failed", {
+      formType, stage, upstreamStatus, zohoCode, field, correlationId: crypto.randomUUID(),
+    });
     if (layout && "rejected" in result && result.rejected) {
       return { success: false, error: "We couldn’t send your request. Please try again later.", status: 422 };
     }

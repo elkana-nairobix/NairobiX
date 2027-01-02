@@ -43,7 +43,33 @@ function normalizeValue(value: unknown): string | string[] | undefined {
 // this matters more once Deals/Tasks calls stack up per proposal response.
 let cachedAccessToken: { token: string; expiresAt: number } | null = null;
 
-type ZohoTokenResult = { ok: true; token: string } | { ok: false; error: string };
+// Provider strings can contain submitted data. Never pass through unknown codes or field names.
+const leadFields = new Set([
+  "Layout", "First_Name", "Last_Name", "Email", "Phone", "Company", "Website", "Lead_Type",
+  "Lead_Source", "Lead_Status", "Solutions_of_Interest", "Business_Requirement", "Description",
+]);
+const providerCodes = new Set([
+  "invalid_client", "invalid_client_secret", "invalid_code", "invalid_grant", "invalid_token",
+  "invalid_scope", "access_denied", "invalid_request", "server_error", "unauthorized_client",
+  "INVALID_TOKEN", "INVALID_OAUTHTOKEN", "OAUTH_SCOPE_MISMATCH", "AUTHENTICATION_FAILURE",
+  "AUTHORIZATION_FAILED", "NO_PERMISSION", "INVALID_MODULE", "INVALID_URL_PATTERN", "INVALID_REQUEST",
+  "INVALID_DATA", "INVALID_FIELD", "MANDATORY_NOT_FOUND", "DUPLICATE_DATA", "NOT_SUPPORTED",
+  "FEATURE_NOT_SUPPORTED", "LIMIT_EXCEEDED", "TOO_MANY_REQUESTS", "API_LIMIT_EXCEEDED",
+  "INTERNAL_ERROR", "RECORD_LOCKED", "INVALID_LAYOUT", "INVALID_PICKLIST_VALUE",
+]);
+type Stage = "configuration" | "oauth_refresh" | "oauth_region" | "crm_request" | "crm_record" | "crm_confirmation";
+
+function diagnostic(stage: Stage, upstreamStatus?: number, code?: unknown, field?: unknown) {
+  return {
+    stage,
+    upstreamStatus,
+    zohoCode: typeof code === "string" && providerCodes.has(code) ? code : undefined,
+    field: typeof field === "string" && leadFields.has(field) ? field : undefined,
+  };
+}
+
+type ZohoTokenResult = { ok: true; token: string } |
+  { ok: false; error: string; diagnostic: ReturnType<typeof diagnostic> };
 
 let refreshing: Promise<ZohoTokenResult> | undefined;
 
@@ -65,6 +91,7 @@ async function refreshAccessToken(): Promise<ZohoTokenResult> {
     return {
       ok: false,
       error: "Zoho credentials are not configured.",
+      diagnostic: diagnostic("configuration"),
     };
   }
 
@@ -85,29 +112,21 @@ async function refreshAccessToken(): Promise<ZohoTokenResult> {
     }),
   });
 
-  if (!tokenResponse.ok) {
-    console.error("Integration request failed");
-    return {
-      ok: false,
-      error: "We couldn't establish a secure CRM connection right now.",
-    };
-  }
-
-  const tokenData = (await tokenResponse.json()) as {
-    api_domain?: string;
+  // Accounts can return an OAuth error in either a 2xx or a non-2xx body.
+  const tokenData: {
     access_token?: string;
+    api_domain?: string;
     error?: string;
-    error_description?: string;
     expires_in?: number;
-  };
-
+  } | null = await tokenResponse.json().catch(() => null);
   const domain = (process.env.ZOHO_API_URL || DEFAULT_ZOHO_API_URL).replace(/\/+$/, "");
-  if (tokenData.error || typeof tokenData.access_token !== "string" || !tokenData.access_token.trim() ||
-      (tokenData.api_domain && tokenData.api_domain !== domain)) {
-    console.error("Integration request failed");
+  const mismatch = tokenData?.api_domain && tokenData.api_domain !== domain;
+  if (!tokenResponse.ok || tokenData?.error || typeof tokenData?.access_token !== "string" ||
+      !tokenData.access_token.trim() || mismatch) {
     return {
       ok: false,
       error: "We couldn't establish a secure CRM connection right now.",
+      diagnostic: diagnostic(mismatch ? "oauth_region" : "oauth_refresh", tokenResponse.status, tokenData?.error),
     };
   }
 
@@ -132,38 +151,54 @@ export async function createZohoLead(data: ZohoLeadPayload, layout?: string) {
   const body = JSON.stringify({ data: [lead] });
   const failure = { ok: false, error: "We couldn't confirm your submission." } as const;
 
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const auth = await getZohoAccessToken();
+  for (let attempt = 0; ; attempt++) {
+    let auth: ZohoTokenResult;
+    try {
+      auth = await getZohoAccessToken();
+    } catch (error) {
+      if (!layout) throw error;
+      return { ...failure, diagnostic: diagnostic("oauth_refresh") };
+    }
     if (!auth.ok) return { ...auth, rejected: true } as const;
-    const response = await fetch(crmUrl, {
-      signal: AbortSignal.timeout(15000),
-      redirect: "error",
-      method: "POST",
-      headers: {
-        Authorization: `Zoho-oauthtoken ${auth.token}`,
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body,
-    });
+    let response: Response;
+    try {
+      response = await fetch(crmUrl, {
+        signal: AbortSignal.timeout(15000),
+        redirect: "error",
+        method: "POST",
+        headers: {
+          Authorization: `Zoho-oauthtoken ${auth.token}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body,
+      });
+    } catch (error) {
+      if (!layout) throw error;
+      return { ...failure, diagnostic: diagnostic("crm_request") };
+    }
     const result = await response.json().catch(() => null);
-    // Only a pre-write authentication failure permits replay. A concurrent
-    // request may already have replaced the rejected token.
+    // Only a pre-write authentication failure permits one replay.
     if (response.status === 401 && !result?.data &&
         ["INVALID_TOKEN", "INVALID_OAUTHTOKEN"].includes(result?.code)) {
       if (cachedAccessToken?.token === auth.token) cachedAccessToken = null;
-      continue;
+      if (attempt === 0) continue;
     }
-    const created = result?.data?.[0];
-    if (response.status === 401 || (response.ok && created?.status === "error")) {
-      return { ...failure, rejected: true } as const;
+    const created = Array.isArray(result?.data) ? result.data[0] : undefined;
+    if (response.ok && result?.data?.length === 1 && created?.status === "success" &&
+        created.code === "SUCCESS" && typeof created.details?.id === "string" && created.details.id.trim()) {
+      return { ok: true } as const;
     }
-    if (!response.ok || !Array.isArray(result?.data) || result.data.length !== 1 ||
-        created?.status !== "success" || created.code !== "SUCCESS" ||
-        typeof created.details?.id !== "string" || !created.details.id.trim()) return failure;
-    return { ok: true } as const;
+
+    const recordError = created?.status === "error";
+    const issue = recordError ? created : result;
+    const stage = recordError ? "crm_record" : response.ok ? "crm_confirmation" : "crm_request";
+    return {
+      ...failure,
+      rejected: response.status === 401 || (response.ok && recordError),
+      diagnostic: diagnostic(stage, response.status, issue?.code, issue?.details?.api_name),
+    };
   }
-  return { ...failure, rejected: true } as const;
 }
 
 // The Deal field that carries the proposal URL — confirmed against a live
