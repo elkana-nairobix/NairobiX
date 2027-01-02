@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
 /**
@@ -25,17 +25,16 @@ export function Reveal({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [status, setStatus] = useState<"idle" | "hidden" | "visible">("idle");
 
   useEffect(() => {
     const node = ref.current;
     if (!node || typeof IntersectionObserver === "undefined") return;
 
-    setStatus("hidden");
+    node.dataset.reveal = "hidden";
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setStatus("visible");
+          node.dataset.reveal = "visible";
           observer.disconnect();
         }
       },
@@ -49,8 +48,7 @@ export function Reveal({
     <div
       ref={ref}
       className={className}
-      data-reveal={status === "idle" ? undefined : status}
-      style={status === "visible" && delay > 0 ? { animationDelay: `${delay}ms` } : undefined}
+      style={delay > 0 ? { animationDelay: `${delay}ms` } : undefined}
     >
       {children}
     </div>

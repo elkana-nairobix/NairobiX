@@ -2,7 +2,8 @@ import type { InsightArticleInput } from "../types";
 
 export const marketingSalesCrmOneSystem: InsightArticleInput = {
   slug: "marketing-sales-crm-one-system",
-  category: "Growth",
+  category: "Business & Transformation",
+  tags: ["growth", "advertising"],
   title: "Why Marketing, Sales and CRM Can't Be Run as Separate Systems",
   seoTitle: "Why Marketing, Sales and CRM Belong Together",
   dek: "Marketing optimises for leads, sales works on customers, and the CRM records whatever it is given. Growth depends on the loop between them — including the signal that tells your advertising what a good customer looks like.",
@@ -10,9 +11,9 @@ export const marketingSalesCrmOneSystem: InsightArticleInput = {
     "What breaks at each handoff between marketing, sales and CRM; how Google and Meta can learn from your CRM's outcomes instead of form fills; and the shared definitions and metrics that connect the three.",
   publishedDate: "2026-09-30",
   reviewedNote: "Advertising platform details checked against Google and Meta documentation, September 2026.",
-  heroImage: "/images/photography/pexels-divinetechygirl-1181745.jpg",
-  heroImageAlt: "A team meeting around a long table, with a colleague joining on a wall-mounted video screen.",
-  relatedSolutionIds: ["growth-strategy", "digital-marketing", "crm-sales"],
+  heroImage: "/images/insights/36964425.webp",
+  heroImageAlt: "Roads meeting between office towers in central Nairobi.",
+  relatedSolutionIds: ["crm-business-systems", "digital-marketing"],
   related: ["why-businesses-have-leads-but-lose-sales", "your-website-is-not-a-brochure", "crm-vs-spreadsheet-vs-whatsapp"],
   sections: [
     {

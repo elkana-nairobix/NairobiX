@@ -10,7 +10,7 @@ import { ErrorBanner } from "@/components/forms/LeadFormShell";
 import { AssessmentSubmissionTransition } from "@/components/forms/AssessmentSubmissionTransition";
 import { AssessmentReceived } from "@/components/forms/AssessmentReceived";
 import { Button } from "@/components/ui/Button";
-import { formTrackingPayload, newEventId, trackEvent, trackOnce } from "@/lib/analytics";
+import { formTrackingPayload, newEventId, trackEvent } from "@/lib/analytics";
 import { getLeadSource } from "@/lib/attribution";
 import { wait, prefersReducedMotion } from "@/lib/motion";
 import {
@@ -102,7 +102,7 @@ export function BusinessGrowthAuditForm() {
   }, [screen]);
 
   const set = <K extends keyof Assessment>(field: K, value: Assessment[K]) => {
-    trackOnce("assessment_start", { form_type: "business_growth_audit" });
+    trackEvent("assessment_start", { form_type: "business_growth_audit" });
     setData((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => (prev[field as string] ? { ...prev, [field]: "" } : prev));
   };
@@ -111,7 +111,7 @@ export function BusinessGrowthAuditForm() {
     set(event.target.name as keyof Assessment, event.target.value as never);
 
   const toggle = (field: ArrayField, value: string) => {
-    trackOnce("assessment_start", { form_type: "business_growth_audit" });
+    trackEvent("assessment_start", { form_type: "business_growth_audit" });
     setData((prev) => {
       const current = prev[field];
       let next = current.includes(value) ? current.filter((v) => v !== value) : [...current, value];
@@ -184,7 +184,7 @@ export function BusinessGrowthAuditForm() {
 
     try {
       const { ok, payload } = await submission;
-      if (!ok || !payload.success) {
+      if (!ok || payload.success !== true) {
         setSubmitError(payload.error || "We couldn't submit your assessment right now. Your answers are still here — please try again.");
         setPhase("form");
         return;
@@ -195,8 +195,8 @@ export function BusinessGrowthAuditForm() {
 
       trackEvent(
         "assessment_complete",
-        { form_type: "business_growth_audit", growth_priority: data.Growth_Goal, timeline: data.Desired_Timeline },
-        { eventId, userData: { email: data.Email, phone: data.Phone } },
+        { form_type: "business_growth_audit" },
+        { eventId },
       );
       try {
         sessionStorage.removeItem(STORAGE_KEY);

@@ -7,7 +7,7 @@ import { FormInput, FieldError } from "@/components/forms/FormField";
 import { SingleChoiceCards } from "@/components/forms/ChoiceCard";
 import { SecuringSessionTransition } from "@/components/booking/SecuringSessionTransition";
 import { GrowthSessionConfirmed } from "@/components/booking/GrowthSessionConfirmed";
-import { formTrackingPayload, newEventId, trackEvent, trackOnce } from "@/lib/analytics";
+import { formTrackingPayload, newEventId, trackEvent } from "@/lib/analytics";
 import { wait, prefersReducedMotion } from "@/lib/motion";
 import { DISCUSSION_TOPIC_OPTIONS as DISCUSSION_TOPICS } from "@/lib/forms/options";
 
@@ -125,7 +125,7 @@ export function BookingFlow() {
       .then((response) => response.json())
       .then((payload) => {
         if (cancelled) return;
-        if (!payload.success) {
+        if (payload.success !== true) {
           setAvailabilityError(payload.error || "We couldn't load times for this date.");
           return;
         }
@@ -179,7 +179,7 @@ export function BookingFlow() {
   };
 
   const handleSelectTime = (time: string) => {
-    trackOnce("booking_start", { form_type: "consultation_booking" });
+    trackEvent("booking_start", { form_type: "consultation_booking" });
     setSelectedTime(time);
     setLocalTime(selectedDateISO ? localEquivalent(selectedDateISO, time) : null);
   };
@@ -252,7 +252,7 @@ export function BookingFlow() {
 
     try {
       const { ok, payload } = await submission;
-      if (!ok || !payload.success) {
+      if (!ok || payload.success !== true) {
         setSubmitError(payload.error || "We couldn't confirm your consultation right now.");
         setPhase("form");
         return;
@@ -262,8 +262,8 @@ export function BookingFlow() {
       setBookingId(payload.data?.bookingId || undefined);
       trackEvent(
         "booking_complete",
-        { form_type: "consultation_booking", focus: formData.discussionTopic },
-        { eventId, userData: { email: formData.email, phone: formData.phone } },
+        { form_type: "consultation_booking" },
+        { eventId },
       );
       setPhase("confirmed");
     } catch {
@@ -475,6 +475,7 @@ export function BookingFlow() {
                     {formData.discussionTopic ? <SummaryRow label="Discuss" value={formData.discussionTopic} /> : null}
                   </dl>
 
+                  <p className="text-sm">We use your details to arrange this consultation. <a href="/privacy-policy" target="_blank" rel="noopener" className="underline">Privacy Policy</a></p>
                   {submitError ? (
                     <div role="alert" className="mt-5 border-l-2 border-red-400/70 bg-red-500/[0.06] px-4 py-3">
                       <p className="text-sm text-red-200">{submitError}</p>

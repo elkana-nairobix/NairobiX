@@ -1,23 +1,94 @@
 "use client";
 
+import Image from "next/image";
+import { Pause, Play } from "lucide-react";
 import { useState } from "react";
 import { useAutoAdvance } from "@/lib/useAutoAdvance";
 
-type Stage = { label: string; detail: string; meta: [string, string, string] };
+const TECHNOLOGY = "/images/technology";
+const ICONS = `${TECHNOLOGY}/hero/icons`;
 
+type Technology = { name: string; src: string; width: number; height: number };
+type Stage = { label: string; longLabels?: boolean; heading?: string; detail: string; technologies: Technology[] };
+
+// Examples of relevant platforms, not prerequisites or partner endorsements.
 const STAGES: Stage[] = [
-  { label: "Marketing", detail: "Reach the right audience.", meta: ["Campaign", "Audience", "Traffic"] },
-  { label: "Lead Capture", detail: "Turn attention into identifiable demand.", meta: ["Form", "WhatsApp", "Source"] },
+  {
+    label: "Marketing",
+    detail: "Reach the right audience.",
+    technologies: [
+      { name: "Google Ads", src: `${ICONS}/google-ads.svg`, width: 30, height: 30 },
+      { name: "Meta Ads", src: `${TECHNOLOGY}/meta.svg`, width: 35, height: 24 },
+      { name: "LinkedIn Ads", src: `${ICONS}/linkedin.png`, width: 30, height: 26 },
+      { name: "X Ads", src: `${ICONS}/x.png`, width: 36, height: 36 },
+    ],
+  },
+  {
+    label: "Digital Experience",
+    detail: "Build better digital experiences.",
+    technologies: [
+      { name: "Next.js", src: `${ICONS}/nextjs.svg`, width: 26, height: 26 },
+      { name: "WordPress", src: `${ICONS}/wordpress.png`, width: 40, height: 40 },
+      { name: "Shopify", src: `${TECHNOLOGY}/shopify.svg`, width: 24, height: 28 },
+    ],
+  },
   {
     label: "CRM",
-    detail: "Every lead lands in one record, with its source and history attached.",
-    meta: ["Record", "Source", "History"],
+    detail: "Connect customer relationships.",
+    technologies: [
+      { name: "Zoho CRM", src: `${ICONS}/zoho-crm.png`, width: 33, height: 33 },
+      { name: "HubSpot", src: `${TECHNOLOGY}/hubspot.svg`, width: 27, height: 27 },
+      { name: "Salesforce", src: `${ICONS}/salesforce.png`, width: 44, height: 31 },
+    ],
   },
-  { label: "Follow-up", detail: "Make the next action clear.", meta: ["Task", "Message", "Timing"] },
-  { label: "Sales", detail: "Move opportunities through a defined process.", meta: ["Pipeline", "Activity", "Value"] },
-  { label: "Customer", detail: "Continue the relationship after conversion.", meta: ["Delivery", "Retention", "Expansion"] },
-  { label: "Reporting", detail: "Make performance visible.", meta: ["Data", "Insight", "Decision"] },
-  { label: "Optimization", detail: "Improve the system from what it learns.", meta: ["Learn", "Adjust", "Grow"] },
+  {
+    label: "Automation",
+    detail: "Make everyday work flow.",
+    technologies: [
+      { name: "n8n", src: `${ICONS}/n8n.svg`, width: 42, height: 17 },
+      { name: "Make", src: `${ICONS}/make.svg`, width: 46, height: 46 },
+      { name: "Zapier", src: `${ICONS}/zapier.svg`, width: 29, height: 29 },
+    ],
+  },
+  {
+    label: "AI",
+    heading: "Artificial Intelligence",
+    detail: "Put intelligence to work.",
+    technologies: [
+      { name: "OpenAI", src: `${TECHNOLOGY}/openai.svg`, width: 42, height: 42 },
+      { name: "Claude", src: `${ICONS}/claude.png`, width: 29, height: 29 },
+      { name: "Gemini", src: `${ICONS}/gemini.png`, width: 31, height: 31 },
+    ],
+  },
+  {
+    label: "Operations",
+    heading: "Business Operations",
+    detail: "Connect your business processes.",
+    technologies: [
+      { name: "Zoho One", src: `${ICONS}/zoho-one.png`, width: 30, height: 30 },
+      { name: "Microsoft 365", src: `${ICONS}/microsoft-365.svg`, width: 26, height: 29 },
+      { name: "Google Workspace", src: `${TECHNOLOGY}/google.svg`, width: 25, height: 26 },
+    ],
+  },
+  {
+    label: "Analytics",
+    detail: "Understand what drives results.",
+    technologies: [
+      { name: "Google Analytics", src: `${ICONS}/analytics.svg`, width: 28, height: 30 },
+      { name: "Data Studio", src: `${ICONS}/data-studio.svg`, width: 30, height: 30 },
+      { name: "Microsoft Power BI", src: `${ICONS}/power-bi.svg`, width: 21, height: 28 },
+    ],
+  },
+  {
+    label: "Optimization",
+    longLabels: true,
+    detail: "Keep improving what works.",
+    technologies: [
+      { name: "Google Search Console", src: `${ICONS}/search-console.svg`, width: 32, height: 32 },
+      { name: "Microsoft Clarity", src: `${ICONS}/clarity.png`, width: 28, height: 28 },
+      { name: "PageSpeed Insights", src: `${ICONS}/pagespeed.png`, width: 24, height: 24 },
+    ],
+  },
 ];
 
 // Every rail position below is derived from this, so the signal segment and
@@ -29,17 +100,11 @@ const RAIL_HEIGHT = ROW * STAGES.length;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
- * The hero's primary visual: the NairobiX growth sequence drawn as one
- * system — a single rail from Marketing to Optimization, with a feedback
- * loop returning to the start. Each change of stage plays as state → signal
- * → next state: the segment leading into the new node draws, the node
- * switches on, then its detail settles in. Nothing else in the panel moves.
- *
- * Autoplay, pausing (off-screen, hover, keyboard focus, reduced motion) and
- * timer reset on manual selection all come from useAutoAdvance, shared with
- * the site's other connected-flow components.
+ * Keep the shared timer and pointer behaviour. Keyboard focus latches
+ * the pause until the visitor explicitly restarts the rotation.
  */
 export function HeroSystem() {
+  const [paused, setPaused] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   // The first active state is revealed by the CSS entrance; once the
   // sequence has moved on, newly-active nodes should switch on with the
@@ -52,6 +117,7 @@ export function HeroSystem() {
   };
 
   const { containerRef, containerHandlers } = useAutoAdvance({
+    enabled: !paused,
     itemCount: STAGES.length,
     activeIndex,
     onAdvance: select,
@@ -62,7 +128,13 @@ export function HeroSystem() {
   return (
     <div
       ref={containerRef}
-      {...containerHandlers}
+      onPointerEnter={containerHandlers.onPointerEnter}
+      onPointerLeave={containerHandlers.onPointerLeave}
+      onFocus={(event) => {
+        if (event.target.matches(":focus-visible")) setPaused(true);
+      }}
+      role="group"
+      aria-label="Connected business system"
       className={`relative rounded-lg border border-white/10 bg-[#0a0a0c]/80 backdrop-blur-sm ${
         hasAdvanced ? "" : "hero-system-intro"
       }`}
@@ -73,14 +145,23 @@ export function HeroSystem() {
       <span aria-hidden="true" className="absolute -bottom-2 -left-2 h-3 w-3 border-b border-l border-white/25" />
       <span aria-hidden="true" className="absolute -bottom-2 -right-2 h-3 w-3 border-b border-r border-white/25" />
 
-      <div className="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-3.5 sm:px-5">
-        <p className="flex items-center gap-2.5 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.22em] text-white/70">
+      <div className="flex min-h-11 items-center justify-between gap-2 border-b border-white/10 px-3 py-1.5 sm:px-5">
+        <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-white/75 sm:tracking-[0.22em]">
           <span aria-hidden="true" className="h-px w-3 bg-[var(--color-primary)]" />
-          Connected Growth System
+          Connected Business System
         </p>
-        <p aria-hidden="true" className="font-mono text-[10px] tabular-nums tracking-[0.2em] text-[var(--text-tertiary)]">
+        <p aria-hidden="true" className="ml-auto whitespace-nowrap font-mono text-[10px] tabular-nums tracking-[0.2em] text-slate-400">
           <span className="text-white/80">{pad(activeIndex + 1)}</span> / {pad(STAGES.length)}
         </p>
+        <button
+          type="button"
+          aria-label={paused ? "Resume automatic rotation" : "Pause automatic rotation"}
+          title={paused ? "Resume automatic rotation" : "Pause automatic rotation"}
+          onClick={() => setPaused(!paused)}
+          className="grid size-8 shrink-0 place-items-center rounded text-white/75 hover:text-white motion-reduce:hidden [&>svg]:pointer-events-none"
+        >
+          {paused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+        </button>
       </div>
 
       <div className="grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -125,15 +206,20 @@ export function HeroSystem() {
               />
             ) : null}
 
-            <ol aria-label="NairobiX growth system stages" className="relative">
+            <ol aria-label="Business capabilities" className="relative">
               {STAGES.map((stage, index) => {
                 const isActive = index === activeIndex;
                 return (
                   <li key={stage.label}>
                     <button
                       type="button"
-                      onClick={() => select(index)}
-                      onMouseEnter={() => select(index)}
+                      onClick={() => {
+                        setPaused(true);
+                        select(index);
+                      }}
+                      onPointerEnter={(event) => {
+                        if (event.pointerType === "mouse") select(index);
+                      }}
                       onFocus={() => select(index)}
                       aria-pressed={isActive}
                       className={`group relative flex w-full items-center gap-3 rounded-md pr-3 text-left transition-colors duration-300 focus-visible:outline-offset-[-2px] ${
@@ -151,12 +237,12 @@ export function HeroSystem() {
                           <span className="hero-node-on absolute h-[9px] w-[9px] rounded-full bg-[var(--color-primary)] shadow-[0_0_0_4px_rgba(249,115,22,0.14)]" />
                         ) : null}
                       </span>
-                      <span className="w-5 flex-none font-mono text-[10px] text-[var(--text-tertiary)] lg:hidden xl:inline">
+                      <span className="w-5 flex-none font-mono text-[10px] text-slate-400 lg:hidden xl:inline">
                         {pad(index + 1)}
                       </span>
                       <span
-                        className={`truncate text-[11px] font-medium uppercase tracking-[0.18em] transition-colors duration-300 lg:tracking-[0.14em] xl:tracking-[0.18em] ${
-                          isActive ? "text-white" : "text-white/45 group-hover:text-white/80"
+                        className={`text-[11px] font-medium leading-tight uppercase tracking-[0.18em] transition-colors duration-300 lg:tracking-[0.12em] ${
+                          isActive ? "text-white" : "text-white/70 group-hover:text-white/80"
                         }`}
                       >
                         {stage.label}
@@ -181,22 +267,42 @@ export function HeroSystem() {
               <div
                 key={stage.label}
                 aria-hidden={!isActive}
-                className={`col-start-1 row-start-1 flex flex-col p-5 transition-[opacity,visibility,transform] ease-out sm:p-6 ${
+                className={`col-start-1 row-start-1 flex flex-col p-5 transition-[opacity,visibility,transform] ease-out motion-reduce:transition-none sm:p-6 lg:p-4 xl:p-6 ${
                   isActive
                     ? "visible translate-y-0 opacity-100 delay-150 duration-300"
                     : "invisible translate-y-1 opacity-0 duration-200"
                 }`}
               >
-                <p className="font-display text-2xl font-medium tracking-tight text-white">{stage.label}</p>
+                <h2 className="font-display text-2xl font-medium tracking-tight text-white">{stage.heading ?? stage.label}</h2>
                 <p className="mt-3 text-[15px] leading-6 text-[var(--text-secondary)]">{stage.detail}</p>
-                <ul className="mt-6 flex flex-wrap gap-y-2 font-mono text-[10px] uppercase tracking-[0.2em] text-white/55">
-                  {stage.meta.map((item, metaIndex) => (
-                    <li key={item} className={metaIndex > 0 ? "ml-3 border-l border-white/15 pl-3" : ""}>
-                      {item}
+                <ul
+                  aria-label="Platform examples"
+                  className={`mt-6 grid gap-y-4 text-center text-xs font-medium leading-4 text-white/90 ${
+                    stage.technologies.length === 4
+                      ? "grid-cols-2 min-[370px]:max-sm:[&>li]:flex-row min-[370px]:max-sm:[&>li]:text-left"
+                      : stage.longLabels
+                        ? "grid-cols-3 lg:grid-cols-1 lg:gap-y-3 lg:text-left lg:text-[13px] lg:[&>li]:flex-row"
+                        : "grid-cols-3 lg:-mx-3"
+                  }`}
+                >
+                  {stage.technologies.map((tech) => (
+                    <li key={tech.name} className="flex flex-col items-center gap-2 text-balance">
+                      <span className="flex h-8 w-11 shrink-0 items-center justify-center">
+                        <Image
+                          src={tech.src}
+                          alt=""
+                          width={tech.width}
+                          height={tech.height}
+                          loading="eager"
+                          fetchPriority="low"
+                          className="max-w-none object-contain"
+                        />
+                      </span>
+                      {tech.name}
                     </li>
                   ))}
                 </ul>
-                <p className="mt-auto flex items-center gap-2 pt-8 font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--text-tertiary)]">
+                <p className="mt-auto flex items-center gap-2 pt-12 font-mono text-[10px] uppercase tracking-[0.12em] text-slate-400 sm:pt-14">
                   Next
                   <span aria-hidden="true">→</span>
                   <span className="text-white/80">{following.label}</span>
@@ -204,12 +310,18 @@ export function HeroSystem() {
               </div>
             );
           })}
+          <a
+            href="/images/technology/hero/credits.txt"
+            className="relative col-start-1 row-start-1 mx-5 mb-11 self-end justify-self-start text-xs leading-6 text-slate-400 underline decoration-white/25 underline-offset-4 hover:text-white sm:mx-6 sm:mb-14 lg:mx-4 xl:mx-6"
+          >
+            Technology credits
+          </a>
         </div>
       </div>
 
       <div
         aria-hidden="true"
-        className="flex items-center gap-5 border-t border-white/10 px-4 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--text-tertiary)] sm:px-5"
+        className="flex items-center gap-5 border-t border-white/10 px-4 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400 sm:px-5"
       >
         <span className="flex items-center gap-2 whitespace-nowrap">
           <span className="h-[2px] w-4 bg-[var(--color-primary)]" />

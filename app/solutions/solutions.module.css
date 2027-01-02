@@ -1,0 +1,161 @@
+.page {
+  --rule: #ffffff30;
+  --accent: #ff9146;
+  --space: clamp(60px, 6vw, 94px);
+  color: #f6f5f2;
+  font-size: clamp(1rem, 1.24vw, 1.125rem);
+  line-height: 1.6;
+}
+.page :is(h1,h2,h3), .pillars div {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-weight: 400;
+  line-height: 1.06;
+  letter-spacing: -.043em;
+  text-wrap: balance;
+}
+.page h1 { font-size: clamp(3rem,6.45vw,5.85rem); margin: 20px 0; line-height: 1 }
+.page h1 span { color: #c6c5c2 }
+.page h2 { font-size: clamp(2.25rem,4.65vw,4.35rem); margin: 18px 0 }
+.page h3 { font-size: clamp(2rem,3.15vw,2.9rem); margin: 14px 0 20px }
+.label, .steps span {
+  display: block;
+  font: 550 .75rem/1.5 var(--font-geist-mono), monospace;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: .16em;
+}
+.page img { object-fit: cover }
+.page :is(a,button):focus-visible { outline: 2px solid currentColor; outline-offset: 5px }
+.page button { cursor: pointer }
+.action {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  font-size: 1rem;
+  font-weight: 550;
+  border-bottom: 1px solid var(--color-primary);
+}
+.action svg { color: var(--color-primary); flex-shrink: 0 }
+.action:is(:hover,:focus-visible) { color: var(--accent) }
+.hero { background: #09090b }
+.lead,.pillars { display: grid; grid-template-columns: 54% 46%; align-items: center }
+.lead { padding-block: clamp(44px,4.3vw,72px) }
+.lead p:not(.label),.close h2 + p { max-width: 45ch; color: #dededa }
+.perspective { width: 100% }
+.pillars { padding-block: 28px; border-top: 1px solid var(--rule) }
+.pillars div { display: flex; gap: 1.6vw; align-items: center; font-size: clamp(1.35rem,2vw,1.9rem); letter-spacing: -.025em }
+.pillars div + div { padding-left: 3vw; border-left: 1px solid var(--rule) }
+.catalogue,.work,.paper,.close { padding-block: var(--space) }
+.catalogue,.work { background: #111214 }
+.catalogue { scroll-margin-top: 70px; outline: none }
+.catalogue h2 { margin-bottom: 38px }
+.work h2 + p,.work li p { color: #c6c6c7 }
+.paper { --accent: #9d3905; --rule: #27242045; background: #f3f0ea; color: #1e1d1b }
+.journey {
+  display: grid;
+  grid-template-columns: 41fr 53fr;
+  column-gap: 6%;
+  align-items: end;
+  margin-block: 38px;
+}
+.steps { display: flex; justify-content: space-between; position: relative; margin-bottom: 32px }
+.steps::before { content: ""; position: absolute; inset: 9px 0 auto; height: 1px; background: var(--rule) }
+.steps button { position: relative; padding-top: 26px; font-weight: 550; font-size: clamp(.86rem,1.2vw,1.05rem) }
+.steps button::before {
+  content: "";
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  top: 4px;
+  left: calc(50% - 5px);
+  background: #f3f0ea;
+  border: 1px solid #686661;
+  transform: rotate(45deg);
+}
+.steps span { color: inherit; font-size: .7rem }
+.steps button:is(:hover,[aria-pressed=true]) { color: var(--accent) }
+.steps button[aria-pressed=true]::before { background: var(--color-primary); border-color: var(--accent); transform: rotate(45deg) scale(1.3) }
+.story { display: grid; align-self: start }
+.story > div { grid-area: 1/1 }
+.story [aria-hidden=true] { visibility: hidden; opacity: 0 }
+.journey figure { grid-area: 1/2/3/3; align-self: center; text-align: center }
+.route { width: 100% }
+.station { color: #666561 }
+.symbol { color: #e2dfd7 }
+.station[data-active=true] .symbol { transform: translateY(-18px); color: var(--color-primary) }
+.journey figcaption { font-size: .83rem; color: #615f5b }
+.summary { border-top: 1px solid var(--rule); padding-top: 26px; font-weight: 500 }
+.work h2 { max-width: 24ch }
+.work ol { display: grid; grid-template-columns: repeat(3,1fr); margin-top: 44px; padding-top: 36px; border-top: 1px solid var(--rule) }
+.work li { padding-inline: 3vw }
+.work li:first-child { padding-left: 0 }
+.work li:last-child { padding-right: 0 }
+.work li + li { border-left: 1px solid var(--rule) }
+.work h3 { font-size: clamp(1.55rem,2.15vw,2rem); margin: 26px 0 12px }
+.work h3 span { margin-bottom: 10px }
+.work li p { font-size: .95em }
+.close { position: relative; background: #08080a; isolation: isolate }
+.close img { left: auto !important; width: 70% !important; object-position: 50% 56%; z-index: -2 }
+.close::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg,#08080a 30%,#08080ae3 40%,#08080a16 66%,transparent); z-index: -1 }
+.close h2 { font-size: clamp(2.6rem,5vw,5rem) }
+.assist { display: flex; gap: 32px; align-items: center; border-top: 1px solid var(--rule); margin-top: 40px; padding-top: 24px; width: fit-content; font-size: 1rem }
+.assist .action { margin: 0 }
+@keyframes trace { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+@media (prefers-reduced-motion: no-preference) {
+  .draw { stroke-dasharray: 1; animation: trace .85s ease-out }
+  .action svg,.story > div { transition: transform .25s, opacity .35s }
+  .symbol { transition: transform .4s, color .4s }
+  .action:is(:hover,:focus-visible) svg { transform: translate(3px,-3px) }
+  .lead .action:is(:hover,:focus-visible) svg { transform: translateY(4px) }
+}
+@media (max-width: 1000px) {
+  .route text { font-size: 25px }
+  .pillars div { display: grid; gap: 8px }
+  .journey { grid-template-columns: 47fr 51fr; column-gap: 2% }
+  .close::before { background: linear-gradient(90deg,#08080a 30%,#08080ad9 49%,transparent 76%) }
+}
+@media (max-width: 759px) {
+  .lead { display: block; position: relative; padding: 48px 0 36px }
+  .page h1 { font-size: min(11.8vw,4.5rem) }
+  .lead p:not(.label) { max-width: 35ch }
+  .perspective { position: absolute; bottom: 12px; right: 0; width: min(39%,186px) }
+  .lead .action { margin-top: 34px }
+  .draw { vector-effect: non-scaling-stroke; stroke-width: 1.6 }
+  .pillars { grid-template-columns: 1fr 1fr; padding-block: 22px }
+  .pillars div { font-size: clamp(1rem,4.1vw,1.45rem); text-wrap: initial }
+  .pillars .label { font-size: .61rem; letter-spacing: .1em }
+  .catalogue h2 { margin-bottom: 28px }
+  .journey { grid-template-columns: 100%; margin-block: 28px }
+  .journey figure { grid-area: 2/1; max-width: 490px; justify-self: center; margin-bottom: 28px }
+  .steps { margin-bottom: 6px }
+  .work ol { grid-template-columns: 100%; padding: 0; margin-top: 30px }
+  .work li,.work li + li { position: relative; padding: 26px 0; border: 0; border-bottom: 1px solid var(--rule) }
+  .work li:last-child { padding-bottom: 0; border: 0 }
+  .work li svg { position: absolute; right: 0; top: 16px; width: 72px }
+  .work h3 { margin-top: 0; max-width: calc(100% - 60px) }
+  .close { padding-top: 255px }
+  .close img { width: 100% !important; height: 365px !important; object-position: center 65% }
+  .close::before { background: linear-gradient(transparent 110px,#08080ac4 245px,#08080a 364px) }
+  .assist { flex-wrap: wrap; gap: 8px 24px }
+}
+@media (max-width: 420px) {
+  .action { font-size: .89rem; gap: 7px }
+  .label { font-size: .68rem }
+  .steps button { font-size: .81rem }
+  .page h2 { font-size: 9vw }
+  .page h3 { font-size: 7.85vw }
+  .work h3 { font-size: 1.45rem }
+  .assist { display: grid }
+}
+
+@media (max-width: 365px) {
+  .pillars { grid-template-columns: 1fr; gap: 15px }
+  .pillars div, .pillars div + div { display: flex; flex-direction: column; align-items: start; border: 0; padding: 0; gap: 2px }
+  .pillars div { font-size: 1.18rem }
+  .lead .action { font-size: .84rem }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story > div, .symbol { transition-property: none }
+}

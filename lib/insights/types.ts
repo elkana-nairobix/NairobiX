@@ -10,7 +10,11 @@
 // anything with a citation marker is drawn from that source; frameworks,
 // "analysis" callouts and labelled examples are NairobiX's own reasoning.
 
-export type InsightCategory = "Growth" | "Systems" | "CRM & Sales" | "Automation" | "AI" | "Digital";
+export const INSIGHT_TOPICS = [
+  "Marketing", "Digital Experiences", "AI & Automation", "Business Systems", "Business & Transformation",
+] as const;
+export type InsightCategory = (typeof INSIGHT_TOPICS)[number];
+export type InsightSolution = "digital-marketing" | "web-digital-solutions" | "ai-automation" | "crm-business-systems";
 
 /** Custom explanatory figures, rendered by components/insights/figures.tsx. */
 export type FigureKey =
@@ -68,6 +72,9 @@ export type InsightArticleInput = {
   /** Search/listing summary: why the article is worth opening. */
   description: string;
   publishedDate: string;
+  modifiedDate?: string;
+  draft?: boolean;
+  tags?: string[];
   /** Shown for articles whose platform details change quickly. */
   reviewedNote?: string;
   heroImage: string;
@@ -77,7 +84,7 @@ export type InsightArticleInput = {
   sources: InsightSource[];
   /** Slugs of related articles. */
   related: string[];
-  relatedSolutionIds: string[];
+  relatedSolutionIds: [InsightSolution, InsightSolution?];
 };
 
 export type InsightArticle = InsightArticleInput & {

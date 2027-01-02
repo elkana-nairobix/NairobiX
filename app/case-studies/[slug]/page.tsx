@@ -1,3 +1,5 @@
+import { solutionPath } from "@/lib/solution-path";
+import { engagement } from "@/lib/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -135,7 +137,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
                 <dt className={`${MONO} text-white/45`}>Solution areas</dt>
                 <dd className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                   {solutions.map((s) => (
-                    <Link key={s.id} href={`/solutions/${s.id}`} className="text-white/85 hover:text-[var(--color-primary)]">
+                    <Link key={s.id} href={solutionPath(s.id)} className="text-white/85 hover:text-[var(--color-primary)]">
                       {s.title}
                     </Link>
                   ))}
@@ -269,11 +271,11 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
               customers, processes and existing technology.
             </p>
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-              <Button href="/business-growth-audit" variant="primary">
-                Find Your Version of This Problem →
+              <Button href={engagement.href} variant="primary">
+                {engagement.label}
               </Button>
               <Button href={BOOKING_URL} variant="secondary">
-                Talk to Us →
+                Book a consultation →
               </Button>
             </div>
           </div>

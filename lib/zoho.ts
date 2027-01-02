@@ -37,11 +37,6 @@ function normalizeValue(value: unknown): string | string[] | undefined {
   return sanitizeText(value);
 }
 
-function getZohoErrorMessage(response: Response, fallback: string): string {
-  const statusText = response.statusText || "Request failed";
-  return `${fallback} (${response.status} ${statusText})`;
-}
-
 // Zoho access tokens are valid for roughly an hour. Caching in module scope
 // (mirroring lib/zoho-bookings.ts) avoids requesting a new one on every CRM
 // call, which otherwise trips Zoho's OAuth rate limit under normal traffic —
@@ -50,11 +45,18 @@ let cachedAccessToken: { token: string; expiresAt: number } | null = null;
 
 type ZohoTokenResult = { ok: true; token: string } | { ok: false; error: string };
 
+let refreshing: Promise<ZohoTokenResult> | undefined;
+
 async function getZohoAccessToken(): Promise<ZohoTokenResult> {
   if (cachedAccessToken && cachedAccessToken.expiresAt > Date.now()) {
     return { ok: true, token: cachedAccessToken.token };
   }
 
+  refreshing ??= refreshAccessToken().finally(() => { refreshing = undefined; });
+  return refreshing;
+}
+
+async function refreshAccessToken(): Promise<ZohoTokenResult> {
   const clientId = process.env.ZOHO_CLIENT_ID;
   const clientSecret = process.env.ZOHO_CLIENT_SECRET;
   const refreshToken = process.env.ZOHO_REFRESH_TOKEN;
@@ -68,6 +70,7 @@ async function getZohoAccessToken(): Promise<ZohoTokenResult> {
 
   const tokenUrl = `${process.env.ZOHO_ACCOUNTS_URL || DEFAULT_ZOHO_ACCOUNTS_URL}/oauth/v2/token`;
   const tokenResponse = await fetch(tokenUrl, {
+    redirect: "error",
     signal: AbortSignal.timeout(15000),
     method: "POST",
     headers: {
@@ -91,13 +94,16 @@ async function getZohoAccessToken(): Promise<ZohoTokenResult> {
   }
 
   const tokenData = (await tokenResponse.json()) as {
+    api_domain?: string;
     access_token?: string;
     error?: string;
     error_description?: string;
     expires_in?: number;
   };
 
-  if (!tokenData.access_token) {
+  const domain = (process.env.ZOHO_API_URL || DEFAULT_ZOHO_API_URL).replace(/\/+$/, "");
+  if (tokenData.error || typeof tokenData.access_token !== "string" || !tokenData.access_token.trim() ||
+      (tokenData.api_domain && tokenData.api_domain !== domain)) {
     console.error("Integration request failed");
     return {
       ok: false,
@@ -114,67 +120,50 @@ async function getZohoAccessToken(): Promise<ZohoTokenResult> {
   return { ok: true, token: tokenData.access_token };
 }
 
-export async function createZohoLead(data: ZohoLeadPayload) {
-  const tokenResult = await getZohoAccessToken();
+export async function createZohoLead(data: ZohoLeadPayload, layout?: string) {
+  const domain = (process.env.ZOHO_API_URL || DEFAULT_ZOHO_API_URL).replace(/\/+$/, "");
+  const crmUrl = domain + (layout ? "/crm/v8/Leads" : "/crm/v2/Leads");
+  const record = Object.fromEntries(
+    Object.entries(data)
+      .filter(([, value]) => value !== undefined && value !== null && value !== "")
+      .map(([key, value]) => [key, normalizeValue(value) ?? value])
+  );
+  const lead = layout ? { ...record, Layout: { id: layout } } : record;
+  const body = JSON.stringify({ data: [lead] });
+  const failure = { ok: false, error: "We couldn't confirm your submission." } as const;
 
-  if (!tokenResult.ok) {
-    return tokenResult;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const auth = await getZohoAccessToken();
+    if (!auth.ok) return { ...auth, rejected: true } as const;
+    const response = await fetch(crmUrl, {
+      signal: AbortSignal.timeout(15000),
+      redirect: "error",
+      method: "POST",
+      headers: {
+        Authorization: `Zoho-oauthtoken ${auth.token}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body,
+    });
+    const result = await response.json().catch(() => null);
+    // Only a pre-write authentication failure permits replay. A concurrent
+    // request may already have replaced the rejected token.
+    if (response.status === 401 && !result?.data &&
+        ["INVALID_TOKEN", "INVALID_OAUTHTOKEN"].includes(result?.code)) {
+      if (cachedAccessToken?.token === auth.token) cachedAccessToken = null;
+      continue;
+    }
+    const created = result?.data?.[0];
+    if (response.status === 401 || (response.ok && created?.status === "error")) {
+      return { ...failure, rejected: true } as const;
+    }
+    if (!response.ok || !Array.isArray(result?.data) || result.data.length !== 1 ||
+        created?.status !== "success" || created.code !== "SUCCESS" ||
+        typeof created.details?.id !== "string" || !created.details.id.trim()) return failure;
+    return { ok: true } as const;
   }
-
-  const crmUrl = `${process.env.ZOHO_API_URL || DEFAULT_ZOHO_API_URL}/crm/v2/Leads`;
-  const payload = {
-    data: [
-      Object.fromEntries(
-        Object.entries(data)
-          .filter(([, value]) => value !== undefined && value !== null && value !== "")
-          .map(([key, value]) => [key, normalizeValue(value) ?? value])
-      ),
-    ],
-  };
-
-  const crmResponse = await fetch(crmUrl, {
-    signal: AbortSignal.timeout(15000),
-    method: "POST",
-    headers: {
-      Authorization: `Zoho-oauthtoken ${tokenResult.token}`,
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
-    body: JSON.stringify(payload),
-  });
-
-  if (!crmResponse.ok) {
-    console.error("Integration request failed");
-
-    return {
-      ok: false,
-      error: getZohoErrorMessage(crmResponse, "We couldn't submit your request right now."),
-    } as const;
-  }
-
-  const responseData = (await crmResponse.json()) as {
-    data?: Array<{ status?: string; code?: string; message?: string; details?: { id?: string } }>;
-  };
-
-  // The Leads API can return an overall HTTP 200/201 while the individual
-  // record entry reports status: "error" (e.g. INVALID_DATA, MANDATORY_NOT_FOUND,
-  // DUPLICATE_DATA) — HTTP success alone does not mean the record, or every
-  // field on it, was actually accepted by Zoho.
-  const record = responseData.data?.[0];
-
-  if (record && record.status !== "success") {
-    console.error("Integration request failed");
-
-    return {
-      ok: false,
-      error: `Zoho rejected the lead record (${record.code ?? "UNKNOWN"}): ${record.message ?? "no message"}.`,
-    } as const;
-  }
-
-  return {
-    ok: true,
-    data: responseData,
-  } as const;
+  return { ...failure, rejected: true } as const;
 }
 
 // The Deal field that carries the proposal URL — confirmed against a live

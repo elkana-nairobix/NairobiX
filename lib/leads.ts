@@ -1,3 +1,5 @@
+import { pathways, validateApplication } from "@/lib/partnership";
+import { limits, splitFullName, validateRequest } from "@/lib/engagement";
 import { createZohoLead } from "@/lib/zoho";
 import { FALLBACK_LEAD_SOURCE, isLeadSource } from "@/lib/attribution";
 
@@ -6,6 +8,8 @@ export const VALID_FORM_TYPES = [
   "request-solution",
   "partner",
   "contact",
+  "get-started",
+  "general-enquiry",
 ] as const;
 
 export type LeadFormType = (typeof VALID_FORM_TYPES)[number];
@@ -137,13 +141,7 @@ function mapLeadPayload(formType: string, data: Record<string, unknown>) {
       ? data.Solution_Needed.map((entry) => sanitizeString(entry)).filter(Boolean)
       : sanitizeString(data.Solution_Needed),
 
-    // Partner_Type/Partnership_Interest/Partnership_Motivation and
-    // Partner_Qualification (below) are unchanged Zoho custom field API
-    // names, from before the public "NairobiX Opportunities Network"
-    // rename. Renaming these keys would point the submission at fields that
-    // no longer exist in Zoho, silently dropping the data — public-facing
-    // wording changed instead (see the /partner and /partnership pages, and
-    // PARTNERSHIP_INTEREST_OPTIONS' four engagement-type values).
+    // These are existing Zoho field API names and picklist values.
     Partner_Type: sanitizeString(data.Partner_Type),
 
     Partnership_Interest: Array.isArray(data.Partnership_Interest)
@@ -209,6 +207,8 @@ function mapLeadPayload(formType: string, data: Record<string, unknown>) {
   if (formType === "contact") {
     return {
       ...base,
+      // A single supplied name occupies Zoho’s mandatory surname slot only.
+      ...(!base.Last_Name ? { Last_Name: base.First_Name, First_Name: undefined } : {}),
       Lead_Type: "General Enquiry",
       Lead_Source: "General Inquiry",
       Rating: "Active",
@@ -247,21 +247,6 @@ function getValidationRules(formType: string) {
           "Estimated_Investment",
           "Description",
           "Desired_Timeline",
-        ],
-      };
-
-    case "partner":
-      return {
-        required: [
-          "First_Name",
-          "Last_Name",
-          "Company",
-          "Email",
-          "Phone",
-          "Partner_Type",
-          "Partnership_Interest",
-          "Partnership_Motivation",
-          "Qualification_Evidence",
         ],
       };
 
@@ -336,6 +321,54 @@ function validateForm(formType: string, data: Record<string, unknown>) {
   return { valid: true };
 }
 
+// Administrator-confirmed values. Verify against the live Standard layout in 04B.02.
+const websiteLayout = "7524557000000091055";
+const websiteTypes = { "get-started": "Service Request", "general-enquiry": "General Enquiry" };
+const solutionValues = new Map([
+  ["digital-marketing", "Digital Marketing"],
+  ["web-digital-solutions", "Web & Digital Solutions"],
+  ["ai-automation", "AI & Automation"],
+  ["crm-business-systems", "CRM & Business Systems"],
+  ["guidance", "Not Sure Yet"],
+]);
+
+function websiteLead(type: keyof typeof websiteTypes, data: Record<string, unknown>) {
+  const name = splitFullName(data.name);
+  const email = sanitizeString(data.email);
+  const company = sanitizeString(data.company);
+  const reference = sanitizeString(data.Lead_Reference);
+  const prefix = type === "get-started" ? "NX-GS-" : "NX-GE-";
+  if (!reference.startsWith(prefix) || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(reference.slice(prefix.length)) ||
+      !name || !EMAIL_REGEX.test(email) || email.length > limits.email ||
+      (data.company != null && typeof data.company !== "string") || company.length > limits.company) return null;
+
+  const common = {
+    ...(name.first && { First_Name: name.first }),
+    Last_Name: name.last,
+    Email: email,
+    ...(company && { Company: company }),
+    Lead_Type: websiteTypes[type],
+    Lead_Source: "Website",
+    Lead_Status: "New",
+  };
+  if (type === "general-enquiry") {
+    const message = sanitizeString(data.message);
+    return message && message.length <= 32000 ? { ...common, Description: message } : null;
+  }
+
+  const { errors, values } = validateRequest(data);
+  if (Object.keys(errors).length) return null;
+  const solutions = values.solutions.map(id => solutionValues.get(id));
+  if (!solutions.every(value => value !== undefined)) return null;
+  return {
+    ...common,
+    ...(values.phone && { Phone: values.phone }),
+    ...(values.website && { Website: values.website }),
+    Solutions_of_Interest: solutions,
+    Business_Requirement: values.objectives,
+  };
+}
+
 export type LeadSubmissionResult =
   | { success: true }
   | { success: false; error: string; status: number };
@@ -353,27 +386,68 @@ export async function submitLead(
     return { success: false, error: "Unsupported form type.", status: 400 };
   }
 
-  const validation = validateForm(formType, data);
-
-  if (!validation.valid) {
-    return { success: false, error: validation.error ?? "Invalid submission.", status: 400 };
+  let layout: string | undefined;
+  let payload: Record<string, string | string[] | undefined>;
+  if (formType === "partner") {
+    const { errors, values } = validateApplication(data);
+    const reference = sanitizeString(data.Lead_Reference);
+    if (Object.keys(errors).length || !values.interest || data.fax ||
+        !/^NX-ON-[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(reference)) {
+      return { success: false, error: "Check your application and use the current partnership form.", status: 400 };
+    }
+    const [first, ...rest] = values.name.split(/\s+/);
+    const interest = pathways[values.interest].label;
+    // Preserve the existing multi-select values. Both selects both entries.
+    const selections = [
+      ...(values.interest !== "projects" ? ["Generate Opportunities"] : []),
+      ...(values.interest !== "referrals" ? ["Collaborate on Projects"] : []),
+    ];
+    payload = mapLeadPayload("partner", {
+      First_Name: rest.length ? first : "",
+      Last_Name: rest.length ? rest.join(" ") : first,
+      Company: values.organization || values.name,
+      Email: values.email,
+      Website: values.profile,
+      Partner_Type: values.applicant,
+      Partnership_Interest: selections,
+      Partnership_Motivation: values.context,
+      Description: [
+        `Opportunity Network — ${interest}`,
+        `Activity — ${values.activity}`,
+        `Opportunity status — ${values.status}`,
+        "Applicant confirmed accuracy and acknowledged the Privacy Policy.",
+      ].join("\n"),
+      Lead_Reference: reference,
+      Source_Page: "/partner",
+      Marketing_Channel: data.Marketing_Channel,
+      Attribution: data.Attribution,
+    });
+  } else if (formType === "get-started" || formType === "general-enquiry") {
+    const lead = websiteLead(formType, data);
+    if (!lead) return { success: false, error: "Please check your request details.", status: 400 };
+    payload = lead;
+    layout = websiteLayout;
+  } else {
+    const validation = validateForm(formType, data);
+    if (!validation.valid) {
+      return { success: false, error: validation.error ?? "Invalid submission.", status: 400 };
+    }
+    payload = mapLeadPayload(formType, data);
   }
 
-  const payload = mapLeadPayload(formType, data);
-
-
-  const result = await createZohoLead(payload);
+  const result = await createZohoLead(payload, layout);
 
   if (!result.ok) {
     console.error("Zoho CRM submission failed", { formType });
+    if (layout && "rejected" in result && result.rejected) {
+      return { success: false, error: "We couldn’t send your request. Please try again later.", status: 422 };
+    }
     return {
       success: false,
       error: "We couldn't confirm your submission. Please contact us before retrying.",
       status: 500,
     };
   }
-
-
 
   return { success: true };
 }

@@ -1,6 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { measureAction } from "@/lib/measurement";
+
+import { engagement } from "@/lib/navigation";
+import { useRef, useState } from "react";
 import { ChipGroup, FormInput, FormSelect, FormTextarea, SectionHeader } from "@/components/forms/FormField";
 import { ErrorBanner, FormContext, FormSuccessState, LeadFormShell } from "@/components/forms/LeadFormShell";
 
@@ -33,6 +36,7 @@ const initialState = {
 };
 
 export function RequestSolutionForm() {
+  const conversionSent = useRef(false);
   const [formData, setFormData] = useState(initialState);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState("");
@@ -120,12 +124,15 @@ export function RequestSolutionForm() {
 
       const payload = await response.json();
 
-      if (!response.ok || !payload.success) {
+      if (!response.ok || payload.success !== true) {
         setSubmitError(payload.error || "We couldn't submit your request right now.");
         return;
       }
 
-      trackEvent("generate_lead", { form_type: "request_solution" }, { eventId, metaEvent: "Lead", userData: { email: formData.Email, phone: formData.Phone } });
+      if (!conversionSent.current) {
+        conversionSent.current = true;
+        trackEvent("generate_lead", { form_type: "request_solution" }, { eventId });
+      }
       setIsSuccess(true);
     } catch (error) {
       console.error("Solution request failed", error);
@@ -168,13 +175,13 @@ export function RequestSolutionForm() {
           steps={REQUEST_NEXT}
           alternative={{
             lead: "Not sure which growth capabilities fit?",
-            label: "Unlock Your Growth",
-            href: "/business-growth-audit",
+            label: engagement.label,
+            href: engagement.href,
           }}
         />
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-10">
+      <form onChangeCapture={() => measureAction("enquiry_start", { form_type: "request_solution" })} onSubmit={handleSubmit} className="space-y-10">
         {submitError ? <ErrorBanner message={submitError} /> : null}
 
         <div>
@@ -247,7 +254,7 @@ export function RequestSolutionForm() {
         </div>
 
         <div className="flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-[var(--text-tertiary)]">We&apos;re focused on the right growth system for your business.</p>
+          <p className="text-sm text-[var(--text-tertiary)]">We use your details to respond. <a href="/privacy-policy" target="_blank" rel="noopener" className="underline">Privacy Policy</a></p>
           <Button type="submit" disabled={isSubmitting} variant="primary">
             {isSubmitting ? "Sending Request..." : "Submit Request →"}
           </Button>

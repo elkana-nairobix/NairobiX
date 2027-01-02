@@ -1,3 +1,5 @@
+import { solutionPath } from "@/lib/solution-path";
+import { engagement } from "@/lib/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -76,7 +78,7 @@ export default async function IndustryDetailPage({ params }: { params: Promise<{
         {/* Hero: the industry, and the challenge in its own words */}
         <section className="relative isolate overflow-hidden border-b border-white/10">
           <div className="absolute inset-0 -z-10">
-            <Image src={industry.heroImage} alt={industry.heroImageAlt} fill preload sizes="100vw" className="object-cover grayscale-[25%]" />
+            <Image src={industry.heroImage} alt={industry.heroImageAlt} fill loading="eager" fetchPriority="high" sizes="100vw" className="object-cover grayscale-[25%]" />
             <div className="absolute inset-0 bg-[#070707]/40" />
             <div className="absolute inset-0 bg-gradient-to-r from-[#070707] via-[#070707]/85 to-[#070707]/20" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#070707] via-transparent to-transparent" />
@@ -98,11 +100,11 @@ export default async function IndustryDetailPage({ params }: { params: Promise<{
               </Heading>
               <p className="mt-6 text-lg leading-8 text-white/80">{industry.challenge}</p>
               <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:gap-4">
-                <Button href="/business-growth-audit" variant="primary">
-                  Unlock Your Growth
+                <Button href={engagement.href} variant="primary">
+                  {engagement.label}
                 </Button>
                 <Button href={BOOKING_URL} variant="secondary">
-                  Talk to Us →
+                  Book a consultation →
                 </Button>
               </div>
             </div>
@@ -144,7 +146,7 @@ export default async function IndustryDetailPage({ params }: { params: Promise<{
           <ul className="border-t border-white/10">
             {relevantSolutions.map((solution) => (
               <li key={solution.id} className="border-b border-white/10">
-                <Link href={`/solutions/${solution.id}`} className="group grid gap-2 py-6 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)_auto] md:items-center md:gap-8">
+                <Link href={solutionPath(solution.id)} className="group grid gap-2 py-6 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)_auto] md:items-center md:gap-8">
                   <span className="font-display text-xl text-white transition-transform duration-300 group-hover:translate-x-1">{solution.title}</span>
                   <span className="text-sm leading-6 text-white/60">{solution.description}</span>
                   <span className="inline-flex items-center gap-2 text-sm font-semibold text-white/80 group-hover:text-white">
@@ -235,15 +237,14 @@ export default async function IndustryDetailPage({ params }: { params: Promise<{
           <div className="mx-auto max-w-2xl text-center">
             <Heading variant="display-md">See what your business needs first.</Heading>
             <p className="mt-5 text-lg leading-8 text-[var(--text-secondary)]">
-              The Growth Assessment starts from how your business actually works, and identifies which systems matter most
-              right now.
+              Tell us how your business works today and where you need support.
             </p>
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-              <Button href="/business-growth-audit" variant="primary">
-                See What Your Business Needs →
+              <Button href={engagement.href} variant="primary">
+                {engagement.label}
               </Button>
               <Button href={BOOKING_URL} variant="secondary">
-                Talk to Us →
+                Book a consultation →
               </Button>
             </div>
           </div>

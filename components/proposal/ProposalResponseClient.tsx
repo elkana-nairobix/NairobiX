@@ -7,15 +7,8 @@ import { ProposalError } from "@/components/proposal/ProposalError";
 import { Container } from "@/components/ui/Container";
 import { Heading } from "@/components/ui/Heading";
 import { Button } from "@/components/ui/Button";
-import { trackConversion } from "@/lib/analytics";
 import { wait, prefersReducedMotion } from "@/lib/motion";
 import type { ProposalAction, ProposalErrorCode, ProposalResponseResult } from "@/lib/proposal-response";
-
-const ANALYTICS_EVENT: Record<ProposalAction, string> = {
-  proceed: "proposal_proceed",
-  discuss: "proposal_discuss",
-  request_changes: "proposal_changes_requested",
-};
 
 type ClientState = ProposalResponseResult | null;
 
@@ -66,10 +59,6 @@ export function ProposalResponseClient({ token, action }: { token: string; actio
         }
 
         setResult(payload);
-
-        if (payload.status === "success") {
-          trackConversion(ANALYTICS_EVENT[payload.action], { form_type: "proposal_response" });
-        }
       });
   }
 

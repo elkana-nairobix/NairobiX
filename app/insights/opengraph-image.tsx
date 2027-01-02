@@ -7,7 +7,7 @@ export const contentType = "image/png";
 export default function Image() {
   return createOpenGraphImage({
     eyebrow: "NAIROBIX INSIGHTS",
-    title: "Practical thinking for growth decisions",
-    subtitle: "CRM · Automation · AI · Marketing · Digital",
+    title: "A different perspective. A better way forward.",
+    subtitle: "Business · Marketing · Technology",
   });
 }

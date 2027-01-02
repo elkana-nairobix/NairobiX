@@ -1,0 +1,125 @@
+.list {
+  --gutter: clamp(1.75rem, 3.5vw, 3rem);
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.list details {
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.list summary {
+  display: grid;
+  grid-template-columns: var(--gutter) 1fr 1.75rem;
+  align-items: baseline;
+  padding: clamp(1.125rem, 1.8vw, 1.5rem) 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: clamp(1rem, 1.45vw, 1.1875rem);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+  scroll-margin-block: 6rem;
+  color: var(--foreground);
+  transition: color 180ms;
+}
+
+.list summary::-webkit-details-marker {
+  display: none;
+}
+
+.list summary:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+.list summary span {
+  color: var(--text-tertiary);
+  transition: color 180ms;
+}
+
+.list details[open] summary span,
+.list summary:focus-visible span {
+  color: var(--color-primary);
+}
+
+@media (hover: hover) {
+  .list summary:hover {
+    color: white;
+  }
+
+  .list summary:hover span {
+    color: var(--color-primary);
+  }
+}
+
+.indicator {
+  position: relative;
+  align-self: start;
+  justify-self: end;
+  width: 1rem;
+  height: 1rem;
+  margin-top: calc(0.725em - 0.5rem);
+}
+
+.indicator::before,
+.indicator::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0;
+  background: currentColor;
+}
+
+.indicator::after {
+  transform: rotate(90deg);
+  transition: transform 210ms ease;
+}
+
+.list details[open] .indicator::after {
+  transform: rotate(0deg);
+}
+
+.answer {
+  margin-inline: var(--gutter) 0;
+  padding-bottom: 1.5rem;
+  max-width: 65ch;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  position: relative;
+}
+
+.answer::before {
+  content: "";
+  position: absolute;
+  inset: 0.35rem auto 1.85rem calc(-1 * var(--gutter) + 0.45rem);
+  width: 1px;
+  background: var(--color-primary);
+}
+
+.answer p + p {
+  margin-top: 1em;
+}
+
+/* Native disclosures remain instant where intrinsic sizing isn't animatable. */
+@supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+  @media (prefers-reduced-motion: no-preference) {
+    .list details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      height: 0;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition:
+        height 300ms cubic-bezier(0.22, 0.75, 0.25, 1),
+        opacity 220ms ease,
+        transform 250ms ease,
+        content-visibility 300ms allow-discrete;
+    }
+
+    .list details[open]::details-content {
+      height: auto;
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

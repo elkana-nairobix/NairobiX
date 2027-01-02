@@ -2,15 +2,16 @@ import type { InsightArticleInput } from "../types";
 
 export const yourWebsiteIsNotABrochure: InsightArticleInput = {
   slug: "your-website-is-not-a-brochure",
-  category: "Digital",
+  category: "Digital Experiences",
+  tags: ["usability", "web design"],
   title: "Your Website Is Not a Brochure",
   dek: "A brochure is finished when it is printed. A business website has jobs to do every day: being found, earning trust, capturing enquiries, and passing them into the rest of the business intact.",
   description:
     "The seven jobs a business website actually does, what good looks like for each, the performance thresholds Google publishes, and a practical audit you can run on your own site.",
   publishedDate: "2026-09-30",
-  heroImage: "/images/photography/pexels-shkrabaanthony-7971661.jpg",
-  heroImageAlt: "A person working on a laptop at a café table beside a cup of coffee.",
-  relatedSolutionIds: ["web-digital-solutions", "digital-marketing", "crm-sales"],
+  heroImage: "/images/insights/196646.webp",
+  heroImageAlt: "Hand-drawn website wireframes on a desk beside a phone.",
+  relatedSolutionIds: ["web-digital-solutions", "digital-marketing"],
   related: ["marketing-sales-crm-one-system", "why-businesses-have-leads-but-lose-sales", "ai-in-a-small-business"],
   sections: [
     {

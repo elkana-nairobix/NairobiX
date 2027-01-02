@@ -1,5 +1,6 @@
 "use client";
 
+import { solutionPath } from "@/lib/solution-path";
 import Link from "next/link";
 import { useId, useState, useSyncExternalStore } from "react";
 import type { SolutionDetail } from "@/lib/site-data";
@@ -253,7 +254,7 @@ function FlowPanel({
           {pad(number)} · How {solution.title} connects
         </h3>
         <Link
-          href={`/solutions/${solution.id}`}
+          href={solutionPath(solution.id)}
           className="group inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white/85 transition-colors hover:text-white"
         >
           View {solution.title} in full

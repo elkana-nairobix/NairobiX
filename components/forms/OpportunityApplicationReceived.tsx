@@ -1,95 +1,18 @@
+import { useEffect, useRef } from "react";
 import { Container } from "@/components/ui/Container";
-import { Section } from "@/components/ui/Section";
-import { Heading } from "@/components/ui/Heading";
 import { Button } from "@/components/ui/Button";
-import { GrowthReviewTimeline, type GrowthReviewStep } from "@/components/forms/GrowthReviewTimeline";
-import { BrandSignature } from "@/components/shared/BrandSignature";
+import { Eyebrow } from "@/components/ui/Eyebrow";
 
-const NEXT_STEPS: GrowthReviewStep[] = [
-  {
-    number: "01",
-    title: "Review",
-    description: "NairobiX reviews the application you submitted.",
-    complete: true,
-  },
-  {
-    number: "02",
-    title: "Qualification",
-    description: "We assess your contribution and fit for current Network requirements.",
-    complete: false,
-  },
-  {
-    number: "03",
-    title: "Participant Onboarding",
-    description: "Qualified applicants proceed to Participant onboarding.",
-    complete: false,
-  },
-  {
-    number: "04",
-    title: "Network Access",
-    description: "Approved Participants receive Opportunity Network access.",
-    complete: false,
-  },
-];
-
-/**
- * Mirrors AssessmentReceived.tsx's structure for the Opportunity Network
- * application — rendered once the submission has actually succeeded (see
- * growth-partner-form.tsx). Deliberately does not display Application ID/
- * CRM ID (brief section 15) or imply guaranteed admission.
- */
-export function OpportunityApplicationReceived({ firstName }: { firstName: string }) {
-  const name = firstName.trim();
-
+export function OpportunityApplicationReceived() {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); }, []);
   return (
-    <div className="bg-[#0b0b0d] text-white">
-      <section
-        role="status"
-        aria-live="polite"
-        className="border-b border-white/10 bg-[#0b0b0d]"
-      >
-        <Container className="py-16 sm:py-24">
-          <div className="mx-auto max-w-2xl text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.02] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--color-primary)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-primary)]" aria-hidden="true" />
-              Application received
-            </div>
-
-            <Heading as="h1" variant="display-lg" className="mt-6">
-              Application received.
-            </Heading>
-
-            <p className="mt-6 text-base leading-7 text-[var(--text-secondary)]">
-              {name ? `Thank you, ${name}. ` : ""}Your application has been successfully submitted to the NairobiX
-              Opportunity Network.
-            </p>
-            <p className="mt-4 text-sm text-[var(--text-tertiary)]">
-              Submission does not mean approval. We will contact you about any next steps after the review.
-            </p>
-          </div>
-        </Container>
-      </section>
-
-      <Section tone="surface">
-        <div className="mx-auto max-w-2xl text-center">
-          <Heading as="h2" variant="heading-lg">
-            What happens next
-          </Heading>
-        </div>
-        <div className="mt-12">
-          <GrowthReviewTimeline steps={NEXT_STEPS} />
-        </div>
-      </Section>
-
-      <Section tone="base" border="top">
-        <div className="mx-auto max-w-2xl text-center">
-          <Button href="/" variant="primary" size="lg">
-            Return to NairobiX
-          </Button>
-        </div>
-      </Section>
-
-      <BrandSignature />
-    </div>
+    <Container width="prose" className="py-24 sm:py-36">
+      <Eyebrow>Opportunity Network</Eyebrow>
+      <h1 ref={heading} tabIndex={-1} className="mt-6 scroll-mt-28 font-display text-5xl tracking-tight">Application received.</h1>
+      <p className="mt-6 text-lg leading-8 text-white/80">Thank you for telling us about your work. We’ll review your application and may contact you by email to discuss a potential partnership.</p>
+      <p className="mt-4 text-white/70">A partnership begins only after verification and agreement on commercial terms.</p>
+      <Button href="/partnership" className="mt-8">Back to the Opportunity Network →</Button>
+    </Container>
   );
 }

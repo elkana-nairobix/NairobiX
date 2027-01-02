@@ -7,17 +7,18 @@ import { pageMetadata } from "@/lib/seo";
 import { webPageJsonLd } from "@/lib/structured-data";
 
 const TITLE = "Opportunity Network Application";
-const DESCRIPTION = "Apply to join the NairobiX Opportunities Network and support businesses with premium growth systems.";
+const DESCRIPTION = "Apply to the NairobiX Opportunity Network for business referrals, collaboration on existing client projects or both.";
 
 export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: "/partner" });
 
-export default function PartnerPage() {
+export default async function PartnerPage({ searchParams }: PageProps<"/partner">) {
+  const interest = (await searchParams).interest;
   return (
     <>
       <JsonLd data={webPageJsonLd({ name: TITLE, description: DESCRIPTION, path: "/partner" })} />
       <SiteHeader />
-      <main className="bg-[#0b0b0d] text-white">
-        <GrowthPartnerForm />
+      <main id="main-content" className="bg-[#0b0b0d] text-white">
+        <GrowthPartnerForm initial={interest === "referrals" || interest === "projects" ? interest : ""} />
       </main>
       <SiteFooter />
     </>

@@ -66,7 +66,7 @@ function ConversionLeaks() {
                   stage.leak ? "border-[var(--color-primary)] bg-[var(--section-bg,#0c0c0d)]" : "border-white/40 bg-[#0c0c0d]"
                 }`}
               />
-              <span className={`${LABEL} mt-3 text-white/45`}>{String(i + 1).padStart(2, "0")}</span>
+              <span className={`${LABEL} mt-3 text-white/65`}>{String(i + 1).padStart(2, "0")}</span>
               <span className="mt-1 text-sm font-medium text-white">{stage.name}</span>
               {stage.leak ? (
                 <>
@@ -78,14 +78,13 @@ function ConversionLeaks() {
           ))}
         </div>
         <div className="mt-8 flex items-center justify-between border-t border-white/10 pt-4">
-          <span className={`${LABEL} text-white/45`}>Enquiry</span>
-          <span className={`${LABEL} text-white/45`}>Revenue →</span>
+          <span className={`${LABEL} text-white/65`}>Enquiry</span>
+          <span className={`${LABEL} text-white/65`}>Revenue →</span>
         </div>
       </div>
 
       {/* Mobile: a vertical rail. */}
-      <ol className="relative space-y-5 pl-8 md:hidden">
-        <span aria-hidden="true" className="absolute bottom-2 left-[7px] top-2 w-px bg-white/25" />
+      <ol className="relative space-y-5 pl-8 md:hidden before:absolute before:bottom-2 before:left-[7px] before:top-2 before:w-px before:bg-white/25">
         {STAGES.map((stage, i) => (
           <li key={stage.name} className="relative">
             <span
@@ -94,7 +93,7 @@ function ConversionLeaks() {
                 stage.leak ? "border-[var(--color-primary)]" : "border-white/40"
               }`}
             />
-            <span className={`${LABEL} text-white/45`}>{String(i + 1).padStart(2, "0")}</span>
+            <span className={`${LABEL} text-white/65`}>{String(i + 1).padStart(2, "0")}</span>
             <span className="ml-3 text-sm font-medium text-white">{stage.name}</span>
             {stage.leak ? <p className="mt-1 text-xs leading-5 text-[var(--color-primary)]/90">Leak: {stage.leak}</p> : null}
           </li>
@@ -183,7 +182,7 @@ function ServiceWindow() {
           <span className={`${LABEL} absolute left-2 top-1/2 -translate-y-1/2 text-[var(--color-primary)] max-sm:hidden`} style={{ left: pct(1) }}>
             Window open · free-form replies
           </span>
-          <span className={`${LABEL} absolute top-1/2 -translate-y-1/2 text-white/45 max-sm:hidden`} style={{ left: pct(47) }}>
+          <span className={`${LABEL} absolute top-1/2 -translate-y-1/2 text-white/65 max-sm:hidden`} style={{ left: pct(47) }}>
             Window closed · templates only
           </span>
           {markers.map((m) => (
@@ -199,7 +198,7 @@ function ServiceWindow() {
             </span>
           ))}
         </div>
-        <div className="mt-3 flex justify-between font-mono text-[10px] text-white/45">
+        <div className="mt-3 flex justify-between font-mono text-[10px] text-white/65">
           <span>0h</span>
           <span>24h</span>
           <span>48h</span>
@@ -235,7 +234,7 @@ function Node({ title, detail, logo, accent }: { title: string; detail: string; 
   return (
     <div className={`relative border bg-[#0f0f11] p-4 ${accent ? "border-[var(--color-primary)]/60" : "border-white/15"}`}>
       {accent ? <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[var(--color-primary)]" /> : null}
-      <div className="flex items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-2.5">
         {logo}
         <span className="text-sm font-medium text-white">{title}</span>
       </div>
@@ -296,10 +295,10 @@ function WhatsappCrmArchitecture() {
 
 function ToolLayers() {
   return (
-    <div className="grid gap-4 md:grid-cols-3">
-      <div className="border border-white/12 bg-[#0f0f11] p-4">
-        <p className={`${LABEL} text-white/50`}>Conversation · WhatsApp</p>
-        <div className="mt-4 space-y-2 text-xs">
+    <div className="grid gap-4 sm:grid-cols-[.9fr_1.1fr]">
+      <div className="border border-white/12 bg-[#0f0f11] p-4 sm:row-span-2">
+        <p className={`${LABEL} text-white/65`}>Conversation · WhatsApp</p>
+        <div className="mt-4 space-y-3 text-sm">
           <p className="mr-8 rounded-lg rounded-tl-none bg-white/[0.07] px-3 py-2 text-white/85">Hi, is the 2-bedroom in Kilimani still available?</p>
           <p className="ml-8 rounded-lg rounded-tr-none bg-[#1f3b2c] px-3 py-2 text-white/85">Yes it is! Would you like to view it this week?</p>
           <p className="mr-8 rounded-lg rounded-tl-none bg-white/[0.07] px-3 py-2 text-white/85">Let me check and get back to you</p>
@@ -307,35 +306,41 @@ function ToolLayers() {
         <p className="mt-4 text-xs leading-5 text-white/55">Holds what was said, in order. No owner, no next step.</p>
       </div>
       <div className="border border-white/12 bg-[#0f0f11] p-4">
-        <p className={`${LABEL} text-white/50`}>List · Spreadsheet</p>
-        <div className="mt-4 overflow-hidden border border-white/10 font-mono text-[10px] text-white/75">
-          {[
-            ["Name", "Source", "Status"],
-            ["Wanjiru", "WhatsApp", "Viewing?"],
-            ["Otieno", "Website", "Quote"],
-            ["Mwangi", "—", "??"],
-          ].map((row, r) => (
-            <div key={r} className={`grid grid-cols-3 ${r === 0 ? "bg-white/[0.06] text-white/55" : "border-t border-white/10"}`}>
-              {row.map((cell, c) => (
-                <span key={c} className="truncate border-l border-white/10 px-1.5 py-1.5 first:border-l-0">{cell}</span>
-              ))}
-            </div>
-          ))}
-        </div>
+        <p className={`${LABEL} text-white/65`}>List · Spreadsheet</p>
+        <table aria-label="Example spreadsheet" className="mt-4 w-full border-collapse text-left font-mono text-xs text-white/85">
+          <thead className="bg-white/10">
+            <tr>{["Name", "Source", "Status"].map(label => (
+              <th key={label} scope="col" className="border border-white/15 px-1 py-2 font-medium">{label}</th>
+            ))}</tr>
+          </thead>
+          <tbody>
+            {[
+              ["Wanjiru", "WhatsApp", "Viewing?"],
+              ["Otieno", "Website", "Quote"],
+              ["Mwangi", "—", "??"],
+            ].map(([name, source, status]) => (
+              <tr key={name}>
+                <th scope="row" className="border border-white/15 px-1 py-2 font-normal">{name}</th>
+                <td className="border border-white/15 px-1 py-2">{source}</td>
+                <td className="border border-white/15 px-1 py-2">{status}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
         <p className="mt-4 text-xs leading-5 text-white/55">Holds rows of facts. Accurate only if everyone updates it.</p>
       </div>
       <div className="relative border border-[var(--color-primary)]/50 bg-[#0f0f11] p-4">
         <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-[var(--color-primary)]" />
-        <p className={`${LABEL} text-white/50`}>Relationship · CRM</p>
+        <p className={`${LABEL} text-white/65`}>Relationship · CRM</p>
         <div className="mt-4 space-y-2.5 text-xs">
-          <div className="flex justify-between"><span className="text-white/50">Contact</span><span className="text-white">A. Wanjiru</span></div>
-          <div className="flex justify-between"><span className="text-white/50">Source</span><span className="text-white">WhatsApp · listing ad</span></div>
-          <div className="flex justify-between"><span className="text-white/50">Owner</span><span className="text-white">James K.</span></div>
+          <div className="flex justify-between"><span className="text-white/65">Contact</span><span className="text-white">A. Wanjiru</span></div>
+          <div className="flex justify-between"><span className="text-white/65">Source</span><span className="text-white">WhatsApp · listing ad</span></div>
+          <div className="flex justify-between"><span className="text-white/65">Owner</span><span className="text-white">James K.</span></div>
           <div className="flex items-center justify-between">
-            <span className="text-white/50">Stage</span>
+            <span className="text-white/65">Stage</span>
             <span className="rounded-full border border-[var(--color-primary)]/50 px-2 py-0.5 text-[var(--color-primary)]">Viewing booked</span>
           </div>
-          <div className="flex justify-between"><span className="text-white/50">Next action</span><span className="text-white">Call · Thu 10:00</span></div>
+          <div className="flex justify-between"><span className="text-white/65">Next action</span><span className="text-white">Call · Thu 10:00</span></div>
         </div>
         <p className="mt-4 text-xs leading-5 text-white/55">Holds the relationship and where it is in the process.</p>
       </div>
@@ -414,8 +419,8 @@ function AiSpectrum() {
         ))}
       </div>
       <div className="mt-8 grid gap-2 border-t border-white/10 pt-4 sm:grid-cols-2">
-        <p className={`${LABEL} text-white/50`}>Predictable ─── Flexible</p>
-        <p className={`${LABEL} text-white/50 sm:text-right`}>Need for a human checkpoint ↑</p>
+        <p className={`${LABEL} text-white/65`}>Predictable ─── Flexible</p>
+        <p className={`${LABEL} text-white/65 sm:text-right`}>Need for a human checkpoint ↑</p>
       </div>
     </div>
   );
@@ -428,30 +433,7 @@ const ROLES = ["Discovery", "Trust", "Conversion", "Capture", "Qualification", "
 function WebsiteRoles() {
   return (
     <div>
-      <div className="hidden md:block">
-        <div className="grid grid-cols-7">
-          {ROLES.map((role, i) => (
-            <div key={role} className="relative flex flex-col items-center text-center">
-              {i < ROLES.length - 1 ? <span aria-hidden="true" className="absolute left-1/2 right-[-50%] top-[7px] h-px bg-white/25" /> : null}
-              <span
-                aria-hidden="true"
-                className={`relative z-10 h-[15px] w-[15px] rounded-full border bg-[#0c0c0d] ${i < 5 ? "border-white/50" : "border-[var(--color-primary)]"}`}
-              />
-              <span className={`${LABEL} mt-3 text-white/45`}>{String(i + 1).padStart(2, "0")}</span>
-              <span className="mt-1 text-sm font-medium text-white">{role}</span>
-            </div>
-          ))}
-        </div>
-        <div className="mt-6 grid grid-cols-7 gap-3">
-          <div className="col-span-5 border-t border-white/30 pt-3 text-center">
-            <span className={`${LABEL} text-white/60`}>On the website</span>
-          </div>
-          <div className="col-span-2 border-t border-[var(--color-primary)]/70 pt-3 text-center">
-            <span className={`${LABEL} text-[var(--color-primary)]`}>Depends on connected systems</span>
-          </div>
-        </div>
-      </div>
-      <div className="grid gap-6 sm:grid-cols-2 md:hidden">
+      <div className="grid gap-6 sm:grid-cols-2">
         {[
           { label: "On the website", roles: ROLES.slice(0, 5), start: 0, accent: false },
           { label: "Depends on connected systems", roles: ROLES.slice(5), start: 5, accent: true },
@@ -461,7 +443,7 @@ function WebsiteRoles() {
             <ol className="mt-3 space-y-2">
               {group.roles.map((role, i) => (
                 <li key={role} className="text-sm text-white">
-                  <span className="mr-3 font-mono text-[10px] text-white/45">{String(group.start + i + 1).padStart(2, "0")}</span>
+                  <span className="mr-3 font-mono text-[10px] text-white/65">{String(group.start + i + 1).padStart(2, "0")}</span>
                   {role}
                 </li>
               ))}
@@ -486,7 +468,7 @@ function ClosedLoop() {
           title="Ad platforms"
           detail="Campaigns optimise toward the conversion you send them."
           logo={
-            <span className="flex items-center gap-2">
+            <span className="flex shrink-0 items-center gap-2">
               <Logo {...LOGOS.google} />
               <Logo {...LOGOS.meta} />
             </span>
@@ -529,12 +511,12 @@ const FIGURES: Record<FigureKey, () => ReactNode> = {
 export function InsightFigure({ figure, caption, number }: { figure: FigureKey; caption: ReactNode; number: number }) {
   const Figure = FIGURES[figure];
   return (
-    <figure className="my-10 sm:-mx-6 lg:-mx-10">
-      <div className="border border-white/10 bg-[#0c0c0d] p-5 sm:p-8">
+    <figure className="my-10">
+      <div className="border border-white/10 bg-[#0c0c0d] text-white p-4 sm:p-5">
         <Figure />
       </div>
-      <figcaption className="mt-3 flex gap-3 px-0 text-sm leading-6 text-[var(--text-tertiary)] sm:px-6 lg:px-10">
-        <span className={`${LABEL} mt-1 shrink-0 text-[var(--color-primary)]`}>Fig. {number}</span>
+      <figcaption className="mt-3 flex gap-3 text-sm leading-6 text-black/70">
+        <span className={`${LABEL} mt-1 shrink-0 text-[#973907]`}>Fig. {number}</span>
         <span>{caption}</span>
       </figcaption>
     </figure>

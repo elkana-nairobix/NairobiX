@@ -1,3 +1,9 @@
+import { solutionPath } from "@/lib/solution-path";
+import { solutionSlugs } from "@/lib/solution-slugs";
+import { Automation, automationMetadata } from "../_ai/Automation";
+import { WebSolutions, webMetadata } from "../_web/WebSolutions";
+import { DigitalMarketing, marketingMetadata } from "../_marketing/DigitalMarketing";
+import { engagement } from "@/lib/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -21,11 +27,15 @@ import { PortalPreview } from "@/components/solutions/PortalPreview";
 import { SectionRail } from "@/components/solutions/SectionRail";
 
 export function generateStaticParams() {
-  return ALL_SOLUTIONS.map((solution) => ({ slug: solution.id }));
+  // CRM has a dedicated page so its workspace is only loaded on that route.
+  return solutionSlugs.filter(slug => slug !== "crm-business-systems").map(slug => ({ slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === "ai-automation") return automationMetadata;
+  if (slug === "digital-marketing") return marketingMetadata;
+  if (slug === "web-digital-solutions") return webMetadata;
   const solution = ALL_SOLUTIONS.find((item) => item.id === slug);
   if (!solution) {
     return pageMetadata({ title: "Solution", description: "A NairobiX business growth solution.", path: `/solutions/${slug}` });
@@ -38,6 +48,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 export default async function SolutionDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  if (slug === "ai-automation") return <Automation />;
+  if (slug === "digital-marketing") return <DigitalMarketing />;
+  if (slug === "web-digital-solutions") return <WebSolutions />;
   const solution = ALL_SOLUTIONS.find((item) => item.id === slug);
   if (!solution) notFound();
 
@@ -61,7 +74,7 @@ export default async function SolutionDetailPage({ params }: { params: Promise<{
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/" },
-          { name: "Growth Systems", path: "/growth-systems" },
+          { name: "Solutions", path: "/solutions" },
           { name: solution.title, path: `/solutions/${solution.id}` },
         ])}
       />
@@ -86,7 +99,7 @@ export default async function SolutionDetailPage({ params }: { params: Promise<{
             <nav aria-label="Breadcrumb">
               <ol className="flex flex-wrap items-center gap-2 text-sm text-white/55">
                 <li>
-                  <Link href="/growth-systems" className="hover:text-white">Growth Systems</Link>
+                  <Link href="/solutions" className="hover:text-white">Solutions</Link>
                 </li>
                 <li aria-hidden="true">/</li>
                 <li aria-current="page" className="text-white/80">{solution.title}</li>
@@ -110,11 +123,11 @@ export default async function SolutionDetailPage({ params }: { params: Promise<{
                   ))}
                 </ul>
                 <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:gap-4">
-                  <Button href="/business-growth-audit" variant="primary">
-                    Unlock Your Growth
+                  <Button href={engagement.href} variant="primary">
+                    {engagement.label}
                   </Button>
                   <Button href={BOOKING_URL} variant="secondary">
-                    Talk to Us →
+                    Book a consultation →
                   </Button>
                 </div>
               </div>
@@ -270,7 +283,7 @@ export default async function SolutionDetailPage({ params }: { params: Promise<{
               <Heading variant="display-md" className="mt-4" as="h2">
                 Questions about {solution.title}
               </Heading>
-              <Link href={`/solutions/${next.id}`} className="group mt-8 inline-flex flex-col border-t border-white/10 pt-5">
+              <Link href={solutionPath(next.id)} className="group mt-8 inline-flex flex-col border-t border-white/10 pt-5">
                 <span className={`${MONO} text-white/45`}>Next solution</span>
                 <span className="mt-1.5 inline-flex items-center gap-2 font-display text-lg text-white">
                   {next.title}
@@ -287,15 +300,14 @@ export default async function SolutionDetailPage({ params }: { params: Promise<{
           <div className="mx-auto max-w-2xl text-center">
             <Heading variant="display-md">See where {solution.title} fits in your business.</Heading>
             <p className="mt-5 text-lg leading-8 text-[var(--text-secondary)]">
-              The Growth Assessment looks at your business as a whole, so this solution is recommended only where it
-              belongs in your priorities.
+              Tell us what you need this solution to do and how it should fit with your existing systems.
             </p>
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-              <Button href="/business-growth-audit" variant="primary">
-                Unlock Your Growth
+              <Button href={engagement.href} variant="primary">
+                {engagement.label}
               </Button>
               <Button href={BOOKING_URL} variant="secondary">
-                Talk to Us →
+                Book a consultation →
               </Button>
             </div>
           </div>

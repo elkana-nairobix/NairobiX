@@ -16,7 +16,7 @@ export default function RequestSolutionPage() {
     <>
       <JsonLd data={webPageJsonLd({ name: TITLE, description: DESCRIPTION, path: "/request-solution" })} />
       <SiteHeader />
-      <main className="bg-[#0b0b0d] text-white">
+      <main id="main-content" className="bg-[#0b0b0d] text-white">
         <RequestSolutionForm />
       </main>
       <SiteFooter />

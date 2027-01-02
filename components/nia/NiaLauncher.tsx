@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { measureAction } from "@/lib/measurement";
+
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { NiaChat } from "@/components/nia/NiaChat";
 import { NiaMark } from "@/components/nia/NiaMark";
@@ -10,6 +12,11 @@ import { useNiaPersonality } from "@/lib/useNiaPersonality";
 export function NiaLauncher() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (isOpen) measureAction("nia_open", {});
+  }, [isOpen]);
+  const opener = useRef<HTMLElement | null>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [homeHeroVisible, setHomeHeroVisible] = useState(pathname === "/");
   const {
@@ -57,20 +64,46 @@ export function NiaLauncher() {
   }, [pathname]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      const source = opener.current;
+      if (source) {
+        (source.isConnected ? source : buttonRef.current)?.focus({ preventScroll: true });
+        opener.current = null;
+      }
+      return;
+    }
+
+    // Only the full-screen mobile chat blocks interaction with the page.
+    const panel = dialog.current;
+    if (!panel) return;
+    const mobile = window.matchMedia("(width < 40rem)");
+    const showPanel = () => {
+      if (panel.open) panel.close();
+      if (mobile.matches) panel.showModal();
+      else panel.show();
+    };
+    showPanel();
+    mobile.addEventListener("change", showPanel);
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setIsOpen(false);
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen]);
+    return () => {
+      mobile.removeEventListener("change", showPanel);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, buttonRef]);
 
   // Lets other components (e.g. "Talk to Nia" links) open the panel without
   // prop-drilling or a global store — see components/open-chat-button.tsx.
   useEffect(() => {
-    const handleOpenRequest = () => setIsOpen(true);
+    const handleOpenRequest = (event: Event) => {
+      if (event.target instanceof HTMLElement) opener.current = event.target;
+      setIsOpen(true);
+      dialog.current?.focus();
+    };
     window.addEventListener("nia:open", handleOpenRequest);
     return () => window.removeEventListener("nia:open", handleOpenRequest);
   }, []);
@@ -78,9 +111,9 @@ export function NiaLauncher() {
   return (
     <>
       {isOpen ? (
-        <div className="fixed inset-0 z-50 sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[min(640px,calc(100vh-7rem))] sm:w-[400px]">
+        <dialog ref={dialog} aria-label="Nia" onCancel={() => setIsOpen(false)} className="fixed inset-0 z-50 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 text-white sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[min(640px,calc(100vh-7rem))] sm:w-[400px]">
           <NiaChat onClose={() => setIsOpen(false)} />
-        </div>
+        </dialog>
       ) : mobileNavOpen || (pathname === "/" && homeHeroVisible) ? null : (
         // A click-through, clipped stage the size of the viewport: Nia can roll
         // to (and past) its edges without ever creating page overflow or
@@ -92,7 +125,10 @@ export function NiaLauncher() {
               <button
                 ref={buttonRef}
                 type="button"
-                onClick={() => triggerClickRoll(() => setIsOpen(true))}
+                onClick={(event) => {
+                  opener.current = event.currentTarget;
+                  triggerClickRoll(() => setIsOpen(true));
+                }}
                 onPointerEnter={onPointerEnter}
                 onPointerLeave={onPointerLeave}
                 onFocus={onFocus}

@@ -1,44 +1,6 @@
+import { engagement } from "@/lib/navigation";
 import { CONCEPT_CASES } from "@/lib/case-studies";
 export const BOOKING_URL = "/book";
-
-export const NAV_ITEMS = [
-  { label: "Growth Systems", href: "/growth-systems" },
-  { label: "Industries", href: "/industries" },
-  { label: "Case Studies", href: "/case-studies" },
-  { label: "Insights", href: "/insights" },
-  { label: "About", href: "/about" },
-  { label: "Contact", href: "/contact" },
-];
-
-export const OUR_WORK_ITEMS = [
-  { label: "Case Studies", href: "/case-studies", description: "Illustrative business systems and the thinking behind them." },
-  { label: "Insights", href: "/insights", description: "Practical guidance on growth, CRM, automation and AI." },
-];
-
-export const FOOTER_LINKS = {
-  solutions: [
-    { label: "Digital Marketing", href: "/solutions/digital-marketing" },
-    { label: "Growth Strategy & Analytics", href: "/solutions/growth-strategy" },
-    { label: "CRM & Sales Systems", href: "/solutions/crm-sales" },
-    { label: "Business Automation", href: "/solutions/business-automation" },
-    { label: "AI Solutions", href: "/solutions/ai-solutions" },
-    { label: "Web & Digital Solutions", href: "/solutions/web-digital-solutions" },
-  ],
-  company: [
-    { label: "About", href: "/about" },
-    { label: "Industries", href: "/industries" },
-    { label: "Case Studies", href: "/case-studies" },
-    { label: "Insights", href: "/insights" },
-    { label: "Opportunities Network", href: "/partnership" },
-    { label: "Contact", href: "/contact" },
-  ],
-  start: [
-    { label: "Unlock Your Growth", href: "/business-growth-audit", external: false },
-    { label: "Talk to Us", href: BOOKING_URL, external: false },
-    { label: "Workspace", href: "https://portal.nairobix.com", external: true },
-    { label: "Talk to Nia", href: "#", external: false, chat: true },
-  ],
-};
 
 export const SOCIAL_LINKS = [
   { label: "Facebook", href: "https://www.facebook.com/share/1F7emKasFD/", icon: "facebook" },
@@ -129,8 +91,8 @@ export const SOLUTION_CATEGORIES: { id: string; title: string; intro: string; it
           "Improve online visibility",
           "Make marketing more measurable",
         ],
-        cta: "Unlock Your Growth",
-        href: "/business-growth-audit",
+        cta: engagement.label,
+        href: engagement.href,
         image: "/images/photography/nairobi-skyline.webp",
         imageAlt: "The Nairobi city skyline under a bright midday sky.",
         businessChallenge:
@@ -219,8 +181,8 @@ export const SOLUTION_CATEGORIES: { id: string; title: string; intro: string; it
           "Improve marketing and sales performance",
           "Make better decisions with data",
         ],
-        cta: "Unlock Your Growth",
-        href: "/business-growth-audit",
+        cta: engagement.label,
+        href: engagement.href,
         image: "/images/photography/acquire-grow.webp",
         imageAlt: "A concrete staircase leading upward toward daylight.",
         businessChallenge:
@@ -298,21 +260,21 @@ export const SOLUTION_CATEGORIES: { id: string; title: string; intro: string; it
     items: [
       {
         id: "crm-sales",
-        title: "CRM & Sales Systems",
-        eyebrow: "03 — CRM & SALES SYSTEMS",
+        title: "CRM & Business Systems",
+        eyebrow: "03 — CRM & BUSINESS SYSTEMS",
         heading: "Turn more opportunities into customers.",
         problem:
           "Leads exist in inboxes, WhatsApp threads and someone's memory — not in a system the whole team can see and act on.",
         description:
-          "We design systems that organize leads, improve follow-up and give teams greater visibility across the sales process.",
+          "Connected systems that help you manage customer relationships, organize business operations and see the bigger picture.",
         ideal: [
           "Stop losing track of leads",
           "Improve follow-up",
           "Organize the sales pipeline",
           "Build a more predictable sales process",
         ],
-        cta: "Unlock Your Growth",
-        href: "/business-growth-audit",
+        cta: engagement.label,
+        href: engagement.href,
         image: "/images/photography/convert-scale.webp",
         imageAlt: "Colleagues reviewing notes together at a wooden table.",
         businessChallenge:
@@ -398,8 +360,8 @@ export const SOLUTION_CATEGORIES: { id: string; title: string; intro: string; it
           "Automate follow-ups",
           "Improve operational efficiency",
         ],
-        cta: "Unlock Your Growth",
-        href: "/business-growth-audit",
+        cta: engagement.label,
+        href: engagement.href,
         image: "/images/photography/operations-workflow.webp",
         imageAlt: "A team member working on a laptop at a standing desk inside an organized operations facility.",
         businessChallenge:
@@ -489,8 +451,8 @@ export const SOLUTION_CATEGORIES: { id: string; title: string; intro: string; it
           "Improve customer support",
           "Increase productivity",
         ],
-        cta: "Unlock Your Growth",
-        href: "/business-growth-audit",
+        cta: engagement.label,
+        href: engagement.href,
         image: "/images/photography/modern-office.webp",
         imageAlt: "A sunlit modern office with people working quietly in the background.",
         businessChallenge:
@@ -574,8 +536,8 @@ export const SOLUTION_CATEGORIES: { id: string; title: string; intro: string; it
           "Create digital platforms",
           "Turn a website into a business tool",
         ],
-        cta: "Unlock Your Growth",
-        href: "/business-growth-audit",
+        cta: engagement.label,
+        href: engagement.href,
         image: "/images/photography/digital-payment.webp",
         imageAlt: "Two people exchanging phones to complete a digital payment at a retail counter.",
         businessChallenge:
@@ -802,47 +764,39 @@ export const TECHNOLOGY_PREVIEW: TechnologyItem[] = [
 // and Nia's knowledge base still read them.
 export const HOME_PROCESS = [
   {
-    step: "Share",
-    description:
-      "Start with the Business Growth Assessment — a structured view of your goals, acquisition, sales, systems and current challenges.",
-  },
-  {
-    step: "Review",
-    description:
-      "NairobiX identifies the strongest opportunities and reviews them with you in plain terms before anything begins.",
+    step: "Understand",
+    description: "We understand your business, objectives and what needs to improve.",
   },
   {
     step: "Build",
-    description:
-      "We design and connect the systems, digital assets and strategies your business needs — sized to its current stage.",
+    description: "We develop the right marketing and technology solutions for your needs.",
+  },
+  {
+    step: "Connect",
+    description: "We bring the right tools, strategies and processes together.",
   },
   {
     step: "Optimize",
-    description:
-      "We review performance, strengthen weak handoffs and refine the system as the business learns.",
+    description: "We measure, refine and improve as your business evolves.",
   },
 ];
 
 export const HOME_WHY_NAIROBIX = [
   {
-    title: "One accountable growth partner",
-    description:
-      "Strategy, acquisition, CRM, automation, AI and digital infrastructure coordinated around one growth plan.",
+    title: "Marketing and technology, together.",
+    description: "Two complementary capabilities working towards your business objectives.",
   },
   {
-    title: "Built around your business",
-    description:
-      "The system is shaped around your goals, constraints and stage — not forced into a fixed package.",
+    title: "Built around your business.",
+    description: "Solutions shaped by your needs, priorities and ambitions.",
   },
   {
-    title: "Connected from the start",
-    description:
-      "The systems work together across acquisition, sales, customer experience and operations.",
+    title: "Designed to work together.",
+    description: "Strategies, digital experiences and systems that complement each other.",
   },
   {
-    title: "Built to keep improving",
-    description:
-      "We measure performance, identify constraints and refine the system as your business evolves.",
+    title: "Focused on lasting value.",
+    description: "An approach that considers both today's needs and tomorrow's opportunities.",
   },
 ];
 
@@ -1247,12 +1201,6 @@ export const WORKSPACE_FEATURES = [
     description: "Get guidance and quick answers whenever you need them.",
   },
 ];
-
-// Name kept as-is (internal identifier) — see app/partnership/page.tsx, its
-// only importer. Public-facing content updated to the NairobiX Network
-// Workspace.
-export const PARTNER_PORTAL_NOTE =
-  "Active Network members get access to the NairobiX Network Workspace — a shared space for tracking referrals, requests and updates, so collaboration stays organized as the Network grows.";
 
 export const CONTACT_EMAIL = "hello@nairobix.com";
 

@@ -1,0 +1,37 @@
+.layout { display:grid; grid-template-columns: 36fr 56fr; gap:8%; align-items:start; padding-block:clamp(48px,6vw,96px) }
+.intro { position:sticky; top:110px }
+.intro a, .body > legend, .body h2 { color:#ff9146; font:550 .75rem/1.5 var(--font-geist-mono),monospace; text-transform:uppercase; letter-spacing:.14em }
+.intro a { display:inline-flex; align-items:center; gap:10px; min-height:40px }
+.intro h1 { font:400 clamp(3rem,5vw,5rem)/1.04 var(--font-fraunces),serif; letter-spacing:-.045em; margin:20px 0 }
+.intro p { font-size:1.1rem; line-height:1.65; max-width:40ch; color:#dededa }
+.intro p+p { margin-top:26px; padding-top:24px; border-top:1px solid var(--color-border-strong); color:#c6c6c7; font-size:.96rem }
+.form,.form fieldset { min-width:0 }
+.body { display:grid; gap:24px }
+.body > legend { padding-bottom:24px }
+.body h2 { margin-top:12px; padding-top:32px; border-top:1px solid var(--color-border-strong) }
+.body label,.body legend { font-weight:550 }
+.body a { text-decoration:underline; text-underline-offset:4px; text-decoration-color:var(--color-primary) }
+.body input,.body textarea { scroll-margin-top:125px }
+.text { margin-top:8px; padding:12px 14px; width:100%; border:1px solid #ffffff60; background:var(--color-surface-3); border-radius:var(--radius-image); color:white; font-size:1rem }
+.text[aria-invalid=true] { border-color:var(--color-red-300) }
+.pair,.choices { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:12px }
+.choices,.status { margin-top:10px }
+.choices { grid-auto-columns:auto }
+.body :is(.choices,.status) label,.body .check { display:flex; align-items:baseline; gap:11px; cursor:pointer; font-weight:400; line-height:1.5 }
+.choices label { justify-content:center; border:1px solid #ffffff60; padding:12px; border-radius:var(--radius-image) }
+.choices label:has(:checked) { border-color:var(--color-primary); background:var(--color-primary-soft) }
+.choices label:has(:focus-visible) { outline:2px solid white; outline-offset:3px }
+.body :is([type=checkbox],[type=radio]) { width:17px; height:17px; accent-color:var(--color-primary); flex:none; transform:translateY(3px) }
+.status label { padding:12px 0; border-bottom:1px solid var(--color-border-strong) }
+.hint { margin-top:5px; font-size:.92rem; line-height:1.55; color:#c6c6c7 }
+@media(max-width:960px) {
+  .layout { grid-template-columns:1fr; gap:40px; max-width:740px }
+  .intro { position:static }
+  .intro p { max-width:60ch }
+}
+@media(max-width:650px) {
+  .pair,.choices { grid-auto-flow:row }
+  .pair { gap:24px }
+  .choices label { justify-content:start }
+  .layout { padding-block:32px 68px }
+}

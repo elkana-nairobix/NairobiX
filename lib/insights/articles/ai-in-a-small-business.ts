@@ -2,7 +2,8 @@ import type { InsightArticleInput } from "../types";
 
 export const aiInASmallBusiness: InsightArticleInput = {
   slug: "ai-in-a-small-business",
-  category: "AI",
+  category: "AI & Automation",
+  tags: ["generative AI"],
   title: "AI in a Small Business: What Is Actually Worth Using It For?",
   seoTitle: "AI in a Small Business: What's Worth It?",
   dek: "AI is useful for drafting, sorting, summarising and answering from material you trust. It is risky wherever a confident wrong answer would cost you. Most good decisions follow from knowing the difference.",
@@ -10,9 +11,9 @@ export const aiInASmallBusiness: InsightArticleInput = {
     "Plain definitions of AI, automation, chatbots, assistants and agents; where generative AI earns its place in a small business and where it doesn't; and a four-question test for any proposed use.",
   publishedDate: "2026-09-30",
   reviewedNote: "Reviewed September 2026. AI capabilities and guidance change quickly.",
-  heroImage: "/images/photography/pexels-naboth-otieno-83498565-19805876.jpg",
-  heroImageAlt: "A developer reviewing code across two screens at a home workstation.",
-  relatedSolutionIds: ["ai-solutions", "business-automation"],
+  heroImage: "/images/insights/19805876.webp",
+  heroImageAlt: "A developer reviewing code across two screens.",
+  relatedSolutionIds: ["ai-automation"],
   related: ["what-to-automate-first", "whatsapp-is-not-a-crm", "your-website-is-not-a-brochure"],
   sections: [
     {

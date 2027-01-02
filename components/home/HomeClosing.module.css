@@ -1,0 +1,31 @@
+.title {
+  margin-top: 1.5rem;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-weight: 500;
+  font-size: clamp(2.15rem, 5.1vw, 4.5rem);
+  line-height: 1.04;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+
+.fields label > span {
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .16em;
+  color: #eee;
+}
+
+.fields :is(input, textarea) {
+  background: #121315;
+  border-radius: .5rem;
+  font-weight: 400;
+  scroll-margin-top: 8rem;
+}
+
+.fields :is(input, textarea):not(:focus) {
+  border-color: #55565a;
+}
+
+.fields :is(input, textarea)::placeholder {
+  color: #a2a5ac;
+}

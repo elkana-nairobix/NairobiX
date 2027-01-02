@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo";
 
 // The NairobiX legal documents — one registry for routes, cross-links, the
-// footer and the sitemap, so the three pages always point at each other
+// footer and metadata, so the three pages always point at each other
 // correctly. Each document keeps its own last-updated date.
 
 export type LegalDocumentKey = "privacy" | "terms" | "cookies";
@@ -14,35 +14,35 @@ export const LEGAL_DOCUMENTS: Record<
   privacy: {
     href: "/privacy-policy",
     title: "Privacy Policy",
-    summary: "How NairobiX collects, uses, protects and manages personal information.",
-    lastUpdated: "1 October 2026",
-    lastUpdatedISO: "2026-10-01",
+    summary: "How we collect, use and protect your information.",
+    lastUpdated: "2 January 2027",
+    lastUpdatedISO: "2027-01-02",
     legacyHref: "/privacy",
   },
   terms: {
     href: "/terms-of-service",
     title: "Terms of Service",
-    summary: "The rules for using the NairobiX website and digital services, and how they relate to Client agreements.",
-    lastUpdated: "1 October 2026",
-    lastUpdatedISO: "2026-10-01",
+    summary: "Understanding the terms that apply when you use our website and engage with NairobiX.",
+    lastUpdated: "2 January 2027",
+    lastUpdatedISO: "2027-01-02",
     legacyHref: "/terms",
   },
   cookies: {
     href: "/cookie-policy",
     title: "Cookie Policy",
-    summary: "The cookies and similar browser technologies this website uses, and how to control them.",
-    lastUpdated: "1 October 2026",
-    lastUpdatedISO: "2026-10-01",
+    summary: "Understand how our website uses cookies and similar technologies, and how you can manage your preferences.",
+    lastUpdated: "2 January 2027",
+    lastUpdatedISO: "2027-01-02",
   },
 };
 
 export const LEGAL_ORDER: LegalDocumentKey[] = ["privacy", "terms", "cookies"];
 
 /** Page metadata for a legal document, with the full brand line as the title. */
-export function legalMetadata(key: LegalDocumentKey, description: string): Metadata {
+export function legalMetadata(key: LegalDocumentKey): Metadata {
   const doc = LEGAL_DOCUMENTS[key];
-  const fullTitle = `NairobiX ${doc.title} | Growth Systems for Ambitious Businesses`;
-  const base = pageMetadata({ title: doc.title, description, path: doc.href });
+  const fullTitle = `${doc.title} | NairobiX`;
+  const base = pageMetadata({ title: doc.title, description: doc.summary, path: doc.href });
   return {
     ...base,
     title: { absolute: fullTitle },

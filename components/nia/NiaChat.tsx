@@ -132,6 +132,7 @@ export function NiaChat({ onClose }: { onClose: () => void }) {
         ) : null}
       </div>
 
+      <p className="px-4 py-2 text-xs text-white/75">AI chat uses Anthropic. Avoid sensitive details. <a href="/privacy-policy#nia" target="_blank" rel="noopener" className="underline">Privacy Policy</a></p>
       <NiaInput value={draft} onChange={setDraft} onSend={() => sendMessage(draft)} disabled={isStreaming} />
     </div>
   );

@@ -6,6 +6,16 @@ const nextConfig: NextConfig = {
   // which reads as a second control next to Nia during review. Compile and
   // runtime errors still surface with it hidden.
   devIndicators: false,
+  images: {
+    // Fill the gaps below 640px and between 1200px and 1920px for full-width photos.
+    deviceSizes: [480, 640, 750, 828, 1080, 1200, 1280, 1440, 1920, 2048, 3840],
+  },
+  async headers() {
+    return [{
+      source: "/images/technology/:path*",
+      headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+    }];
+  },
   // The first Insights library was replaced by a smaller set of long-form
   // articles. Each retired URL points to the article that now covers its
   // subject, so existing links and search results keep working.
@@ -30,9 +40,12 @@ const nextConfig: NextConfig = {
     return [
       ...insightRedirects,
       ...caseStudyRedirects,
+      { source: "/solutions/crm-sales", destination: "/solutions/crm-business-systems", permanent: true },
+      ...["ai-solutions", "business-automation"].map(slug => ({
+        source: `/solutions/${slug}`, destination: "/solutions/ai-automation", permanent: true,
+      })),
       { source: "/privacy", destination: "/privacy-policy", permanent: true },
       { source: "/terms", destination: "/terms-of-service", permanent: true },
-      { source: "/solutions", destination: "/growth-systems", permanent: true },
       {
         source: "/:path*",
         destination: "https://www.nairobix.com/:path*",

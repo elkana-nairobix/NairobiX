@@ -133,7 +133,7 @@ export function articleJsonLd({
     headline: title,
     description,
     datePublished,
-    dateModified: dateModified ?? datePublished,
+    ...(dateModified ? { dateModified } : {}),
     ...(image ? { image: [`${SITE_URL}${image}`] } : {}),
     mainEntityOfPage: `${SITE_URL}${path}`,
     url: `${SITE_URL}${path}`,

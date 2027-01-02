@@ -2,7 +2,8 @@ import type { InsightArticleInput } from "../types";
 
 export const whatsappIsNotACrm: InsightArticleInput = {
   slug: "whatsapp-is-not-a-crm",
-  category: "CRM & Sales",
+  category: "Business Systems",
+  tags: ["CRM & Sales"],
   title: "WhatsApp Is Not a CRM: Where Customer Conversations Start Breaking Down",
   seoTitle: "WhatsApp Is Not a CRM",
   dek: "WhatsApp is the right front door for many businesses. The trouble starts when the chat thread is also expected to be the sales record, the task list and the memory of the business.",
@@ -10,9 +11,9 @@ export const whatsappIsNotACrm: InsightArticleInput = {
     "What WhatsApp is built to hold, where it stops, how the Business app differs from the Business Platform, and what a CRM connection should — and should not — automate.",
   publishedDate: "2026-09-30",
   reviewedNote: "Platform details checked against WhatsApp and Meta documentation, September 2026.",
-  heroImage: "/images/photography/pexels-kaypics-27926809.jpg",
-  heroImageAlt: "A market vendor checking her smartphone at a stall of fresh tomatoes.",
-  relatedSolutionIds: ["crm-sales", "business-automation"],
+  heroImage: "/images/insights/27926809.webp",
+  heroImageAlt: "A market vendor using a smartphone beside a display of tomatoes.",
+  relatedSolutionIds: ["crm-business-systems", "ai-automation"],
   related: ["crm-vs-spreadsheet-vs-whatsapp", "why-businesses-have-leads-but-lose-sales", "what-to-automate-first"],
   sections: [
     {

@@ -1,271 +1,139 @@
 import Image from "next/image";
-import Link from "next/link";
-import type { Metadata } from "next";
-import { SOLUTION_CATEGORIES, ALL_SOLUTIONS, BOOKING_URL } from "@/lib/site-data";
-import type { SolutionDetail } from "@/lib/site-data";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { Container } from "@/components/ui/Container";
-import { Section } from "@/components/ui/Section";
-import { Eyebrow } from "@/components/ui/Eyebrow";
-import { Heading } from "@/components/ui/Heading";
-import { Button } from "@/components/ui/Button";
-import { GRAIN_DATA_URI, ImageFrame } from "@/components/ui/ImageFrame";
-import { Reveal } from "@/components/ui/Reveal";
 import { JsonLd } from "@/components/JsonLd";
+import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { engagement } from "@/lib/navigation";
 import { pageMetadata } from "@/lib/seo";
-import { webPageJsonLd, serviceListJsonLd } from "@/lib/structured-data";
-import { SolutionArchitecture } from "@/components/solutions/SolutionArchitecture";
-import { NiaSectionCue } from "@/components/nia/NiaSectionCue";
+import { webPageJsonLd } from "@/lib/structured-data";
+import { AskNia, Journey } from "./Journey";
+import { Catalogue } from "./Catalogue";
+import s from "./solutions.module.css";
 
-const TITLE = "Growth Systems";
-const DESCRIPTION =
-  "Explore how NairobiX connects marketing, sales, CRM, automation and digital infrastructure into a growth system built around your business.";
+const title = "Marketing & Technology Solutions";
+const description = "Explore NairobiX's digital marketing, web and digital solutions, AI and automation, and CRM and business systems. Find the right solution for your business.";
+const path = "/solutions";
 
-export const metadata: Metadata = pageMetadata({ title: TITLE, description: DESCRIPTION, path: "/growth-systems" });
+export const metadata = pageMetadata({ title, description, path });
 
-// Each capability group gets its own environment (see globals.css).
-const GROUP_TONE = {
-  "acquire-grow": "acquire",
-  "convert-scale": "convert",
-  "build-innovate": "build",
-} as const;
+const approaches = [
+  ["A specific project.", "A website, campaign, automation or system implementation with a defined objective."],
+  ["Ongoing support.", "Continued marketing, technical support and optimization as your business evolves."],
+  ["A connected partnership.", "Marketing and technology capabilities working together towards broader business objectives."],
+];
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
-/**
- * The Growth Systems overview. Journey: what NairobiX builds (hero) → how the
- * capabilities connect (interactive architecture) → what each one solves
- * (capability modules, grouped) → you don't have to choose alone (the
- * Growth Assessment). Each solution's full detail stays on its own page;
- * this page answers "what is it, and how does it connect?".
- */
-export default function SolutionsPage() {
+function Perspective() {
   return (
-    <>
-      <JsonLd data={webPageJsonLd({ name: TITLE, description: DESCRIPTION, path: "/growth-systems" })} />
-      <JsonLd data={serviceListJsonLd(SOLUTION_CATEGORIES)} />
-      <SiteHeader />
-      <main id="main-content" className="bg-[#070808] text-white">
-        {/* Hero — a real business environment, with the system promise as the copy. */}
-        <section className="relative isolate overflow-hidden border-b border-white/10">
-          <div className="absolute inset-0">
-            <Image
-              src="/images/photography/growth sytems page S1.jpg"
-              alt="A business professional studies performance charts in an office."
-              fill
-              preload
-              sizes="100vw"
-              className="growth-systems-hero-photo object-cover object-[64%_center] brightness-[0.72] saturate-[0.82]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#070808] via-[#070808]/88 to-[#070808]/28" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#070808] via-transparent to-[#070808]/25" />
-            <div
-              className="absolute inset-0 opacity-[0.05] mix-blend-overlay"
-              style={{ backgroundImage: `url("${GRAIN_DATA_URI}")` }}
-            />
-          </div>
-          <Container className="relative pb-10 pt-20 sm:pb-12 sm:pt-24 lg:pb-14 lg:pt-28">
-            <div className="max-w-2xl">
-              <Eyebrow>NAIROBIX · GROWTH SYSTEMS</Eyebrow>
-              <Heading as="h1" variant="display-lg" className="mt-5">
-                Connected systems.<br className="hidden sm:block" /> Better business growth.
-              </Heading>
-              <p className="mt-6 max-w-xl text-lg leading-8 text-[var(--text-secondary)]">
-                Marketing, sales, CRM, automation and digital infrastructure — brought together around how your business actually operates.
-              </p>
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:gap-4">
-                <Button href="/business-growth-audit" variant="primary" className="min-h-12">
-                  Unlock Your Growth
-                </Button>
-                <Button href={BOOKING_URL} variant="secondary" className="min-h-12">
-                  Talk to Us →
-                </Button>
-              </div>
-            </div>
-
-            <nav aria-label="Growth Systems capability groups" className="mt-14 lg:mt-16">
-              <ol className="relative grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-0">
-                <span aria-hidden="true" className="absolute left-[16.667%] right-[16.667%] top-[3.5px] hidden h-px bg-white/15 sm:block" />
-                {SOLUTION_CATEGORIES.map((category, index) => (
-                  <li key={category.id} className="relative flex sm:justify-center">
-                    <a
-                      href={`#${category.id}`}
-                      className="group flex min-h-11 items-center gap-3 sm:flex-col sm:gap-3 sm:text-center"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="relative z-10 h-2 w-2 flex-none rounded-full border border-[var(--color-primary)] bg-[#070808] transition-colors group-hover:bg-[var(--color-primary)]"
-                      />
-                      <span>
-                        <span className="block font-mono text-[10px] tracking-[0.2em] text-white/40">GROUP {pad(index + 1)}</span>
-                        <span className="mt-1 block text-sm font-semibold text-white/85 transition-colors group-hover:text-white">
-                          {category.title} <span aria-hidden="true" className="text-[var(--color-primary)]">↓</span>
-                        </span>
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          </Container>
-        </section>
-
-        {/* System architecture — how the six solutions connect. */}
-        <Section tone="architecture" border="top">
-          <NiaSectionCue reaction="bounce" />
-          <div className="mb-12 max-w-2xl">
-            <Eyebrow>SYSTEM ARCHITECTURE</Eyebrow>
-            <Heading variant="display-md" className="mt-4" as="h2">
-              How the six growth capabilities connect.
-            </Heading>
-            <p className="mt-4 text-base leading-7 text-[var(--text-secondary)]">
-              Select a solution to see where it sits in the system — and what it connects to on
-              either side.
-            </p>
-          </div>
-          <SolutionArchitecture categories={SOLUTION_CATEGORIES} />
-        </Section>
-
-        {/* The three groups, each in its own environment. */}
-        {SOLUTION_CATEGORIES.map((category, groupIndex) => (
-          <div key={category.id} id={category.id} className="scroll-mt-20">
-            <Section tone={GROUP_TONE[category.id as keyof typeof GROUP_TONE] ?? "core"} border="top">
-              <Reveal>
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
-                  <div>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[var(--color-primary)]">
-                      Group {pad(groupIndex + 1)}
-                    </p>
-                    <Heading variant="display-md" className="mt-3" as="h2">
-                      {category.title}
-                    </Heading>
-                  </div>
-                  <p className="max-w-md text-base leading-7 text-[var(--text-secondary)]">{category.intro}</p>
-                </div>
-              </Reveal>
-
-              <div className="mt-10 grid gap-5 md:grid-cols-2 lg:mt-12 lg:gap-6">
-                {category.items.map((item) => (
-                  <Reveal key={item.id} delay={80}>
-                    <CapabilityModule
-                      item={item}
-                      number={ALL_SOLUTIONS.findIndex((solution) => solution.id === item.id) + 1}
-                    />
-                  </Reveal>
-                ))}
-              </div>
-            </Section>
-          </div>
+    <svg className={s.perspective} viewBox="0 0 560 350" fill="none" stroke="#929399" aria-hidden>
+      <path opacity=".5" strokeDasharray="3 5" d="M10 302H550M12 54H552M482 8V345M72 12V340M8 340 550 12"/>
+      <g strokeWidth=".85">
+        {Array.from({length: 10}, (_, i) => (
+          <path key={i} transform={`translate(${i*39} ${-i*23.6})`}
+            opacity={.24+i*.067} d="M34 228H130V324M34 228V324H130" />
         ))}
-
-        {/* The conclusion of the architecture: you don't have to choose alone. */}
-        <Section tone="focus" border="top">
-          <div className="mx-auto max-w-2xl text-center">
-            <Eyebrow className="justify-center">NOT SURE WHERE TO START</Eyebrow>
-            <Heading variant="display-md" className="mt-4">
-              Start with the Business Growth Assessment.
-            </Heading>
-            <p className="mt-5 text-lg leading-8 text-[var(--text-secondary)]">
-              The six capabilities work in combination, and your business may need only some of
-              them. The assessment identifies which mix fits your current
-              requirements — before anything is built.
-            </p>
-
-            {/* Six parts of one system; a business selects the ones it needs. */}
-            <div aria-hidden="true" className="mx-auto mt-10 max-w-sm">
-              <div className="relative flex items-center justify-between">
-                <span className="absolute inset-x-0 top-1/2 h-px bg-white/15" />
-                {ALL_SOLUTIONS.map((solution, index) => (
-                  <span
-                    key={solution.id}
-                    className={`relative h-2.5 w-2.5 rounded-full border ${
-                      index === 2 || index === 3
-                        ? "border-[var(--color-primary)] bg-[var(--color-primary)]"
-                        : "border-white/30 bg-[var(--section-bg)]"
-                    }`}
-                  />
-                ))}
-              </div>
-              <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--text-tertiary)]">
-                Six capabilities · the combination that fits
-              </p>
-            </div>
-
-            <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-              <Button href="/business-growth-audit" variant="primary">
-                Unlock Your Growth
-              </Button>
-              <Button href={BOOKING_URL} variant="secondary">
-                Talk to Us →
-              </Button>
-            </div>
-          </div>
-        </Section>
-      </main>
-      <SiteFooter />
-    </>
+      </g>
+      <path opacity=".78" d="M34 228 385 15.6M130 324 481 111.6M34 324 385 111.6"/>
+      <path className={s.draw} pathLength="1" d="M34 324 482 53H304M482 53V231" stroke="var(--color-primary)" strokeWidth="3"/>
+    </svg>
   );
 }
 
-/**
- * One solution as a module of the larger system: number and name, the
- * business problem, what NairobiX builds, outcomes, the connected path it
- * belongs to (its authored systemFlow), and the way into its full page.
- */
-function CapabilityModule({ item, number }: { item: SolutionDetail; number: number }) {
+function Motif({ index }: { index: number }) {
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-white/10 bg-black/15">
-      <Link
-        href={`/solutions/${item.id}`}
-        className="relative block aspect-[16/10] overflow-hidden"
-        aria-label={`Explore ${item.title}`}
-      >
-        <ImageFrame
-          src={item.image}
-          alt={item.imageAlt}
-          aspect="wide"
-          className="h-full rounded-none"
-          sizes="(min-width: 1024px) 34vw, (min-width: 768px) 50vw, 100vw"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#070707]/55 via-transparent to-transparent" />
-        <span className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-[var(--color-primary)] transition-transform duration-300 ease-out group-hover:scale-x-100" />
-      </Link>
+    <svg width="142" viewBox="0 0 160 92" aria-hidden fill="none" stroke="#919193">
+      <path strokeDasharray="2 4" opacity=".6" d="M0 46H158M74 0V92"/>
+      {Array.from({length: 7}, (_, i) => (
+        <g key={i} opacity={.4+i*.09}>
+          {index === 0 && <rect x={35+i*6} y={7+i*6} width={78-i*12} height={78-i*12}/>}
+          {index === 1 && <ellipse cx="74" cy="46" rx="48" ry="26" transform={`rotate(${i*12-36} 74 46)`}/>}
+          {index === 2 && <path transform={`translate(${i*6} 0)`} d="M8 46 56 10 104 46 56 82Z"/>}
+        </g>
+      ))}
+      <path stroke="var(--color-primary)" strokeWidth="2" d={[
+        "M74 46 121 2H98M121 2V25",
+        "M26 46a48 26 0 0 1 96 0l-10-10m10 10 9-11",
+        "M44 46 74 23.5 104 46 74 68.5Z",
+      ][index]}/>
+    </svg>
+  );
+}
 
-      <div className="flex flex-1 flex-col p-6 sm:p-7">
-        <p className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.22em]">
-          <span className="text-[var(--color-primary)]">{pad(number)}</span>
-          <span aria-hidden="true" className="h-px w-6 bg-white/20" />
-          <span className="text-white/60">{item.title}</span>
-        </p>
-        <Heading variant="heading-lg" as="h3" className="mt-4">
-          {item.heading}
-        </Heading>
+export default function SolutionsPage() {
+  return (
+    <>
+      <JsonLd data={webPageJsonLd({ name: title, description, path })} />
+      <SiteHeader />
+      <main id="main-content" className={s.page}>
+        <section className={s.hero}>
+          <Container>
+            <div className={s.lead}>
+              <div>
+                <p className={s.label}>NairobiX · Solutions</p>
+                <h1>Your ambition.<br /><span>Our capabilities.</span></h1>
+                <p>Marketing and technology solutions built around what your business wants to achieve.</p>
+                <a className={s.action} href="#solutions">Explore our solutions <ArrowDown aria-hidden size={19}/></a>
+              </div>
+              <Perspective />
+            </div>
+            <div className={s.pillars}>
+              <div><span className={s.label}>01 / Marketing</span>Create opportunities.</div>
+              <div><span className={s.label}>02 / Technology</span>Build possibilities.</div>
+            </div>
+          </Container>
+        </section>
 
-        <p className="mt-4 text-base leading-7 text-[var(--text-secondary)]">{item.description}</p>
+        <section id="solutions" tabIndex={-1} className={s.catalogue}>
+          <Container>
+            <p className={s.label}>Our solutions</p>
+            <h2>Expertise with purpose.</h2>
+            <Catalogue />
+          </Container>
+        </section>
 
-        <ul className="mt-5 grid gap-2.5 border-t border-white/10 pt-5">
-          {item.ideal.slice(0, 3).map((point) => (
-            <li key={point} className="flex items-start gap-2.5 text-sm leading-6 text-white/80">
-              <span aria-hidden="true" className="mt-[10px] h-px w-3 flex-none bg-[var(--color-primary)]" />
-              {point}
-            </li>
-          ))}
-        </ul>
+        <section className={s.paper}>
+          <Container>
+            <p className={s.label}>The bigger picture</p>
+            <h2>Good solutions work.<br />Connected solutions can do more.</h2>
+            <p>Explore how marketing and technology can work together across a business journey.</p>
+            <Journey />
+            <p className={s.summary}>Start with one solution or bring several together. The right approach depends on your business.</p>
+          </Container>
+        </section>
 
-        <Link
-          href={`/solutions/${item.id}`}
-          className="mt-auto inline-flex min-h-11 items-center gap-2 self-start pt-7 text-sm font-semibold text-white transition-colors hover:text-white"
-        >
-          Explore {item.title}
-          <span
-            aria-hidden="true"
-            className="inline-block text-white/80 transition-transform duration-300 ease-out group-hover:translate-x-1.5 group-hover:text-[var(--color-primary)]"
-          >
-            →
-          </span>
-        </Link>
-      </div>
-    </article>
+        <section className={s.work}>
+          <Container>
+            <p className={s.label}>Working together</p>
+            <h2>The right approach starts with your business.</h2>
+            <p>Engage us for a specific requirement or a broader business ambition.</p>
+            <ol>
+              {approaches.map(([name, detail], i) => (
+                <li key={name}>
+                  <Motif index={i}/>
+                  <h3><span className={s.label}>0{i+1}</span>{name}</h3>
+                  <p>{detail}</p>
+                </li>
+              ))}
+            </ol>
+          </Container>
+        </section>
+
+        <section className={s.close}>
+          <Image fill sizes="(min-width: 760px) 70vw, 100vw" alt="A man carrying a sewing machine through a busy market." src="/images/photography/home-acquire-grow.webp"/>
+          <Container className="relative">
+            <p className={s.label}>Your next step</p>
+            <h2>What would you<br />like to achieve?</h2>
+            <p>Tell us what you have in mind. We&apos;ll explore the right solution for your business.</p>
+            <Button href={engagement.href} className="mt-7 gap-3">{engagement.label}<ArrowUpRight size={18} aria-hidden/></Button>
+            <div className={s.assist}>
+              <p>Not sure which solution you need?<br />Explore your options with Nia.</p>
+              <AskNia/>
+            </div>
+          </Container>
+        </section>
+      </main>
+      <SiteFooter />
+    </>
   );
 }

@@ -1,484 +1,164 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { FormInput, FormTextarea, SectionHeader } from "@/components/forms/FormField";
-import { SingleChoiceCards, MultiChoiceCards } from "@/components/forms/ChoiceCard";
-import { ErrorBanner, FormContext, LeadFormShell } from "@/components/forms/LeadFormShell";
-import { ReviewSummary, type ReviewSection } from "@/components/forms/ReviewSummary";
-import { OpportunityApplicationTransition } from "@/components/forms/OpportunityApplicationTransition";
-import { OpportunityApplicationReceived } from "@/components/forms/OpportunityApplicationReceived";
+import Link from "next/link";
+import { useRef, useState, type FormEvent } from "react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
-import { formTrackingPayload, newEventId, trackConversion } from "@/lib/analytics";
-import { getLeadSource } from "@/lib/attribution";
-import { wait, prefersReducedMotion } from "@/lib/motion";
+import { FieldError } from "./FormField";
+import { OpportunityApplicationReceived } from "./OpportunityApplicationReceived";
+import { getAttributionPayload, getLeadSource } from "@/lib/attribution";
+import { adTrackingAllowed, trackEvent } from "@/lib/analytics";
 import {
-  APPLICANT_TYPE_OPTIONS as applicantTypeOptions,
-  CONTRIBUTION_AREA_OPTIONS as contributionAreaOptions,
-  OPPORTUNITY_ACCESS_OPTIONS as opportunityAccessOptions,
-  RELATIONSHIP_TO_OPPORTUNITIES_OPTIONS as relationshipOptions,
-} from "@/lib/forms/options";
+  applicants, interests, limits, opportunities, pathways, validateApplication,
+  type Errors, type Field, type Pathway, type TextField,
+} from "@/lib/partnership";
+import s from "@/app/partner/application.module.css";
 
-const initialState = {
-  First_Name: "",
-  Last_Name: "",
-  Applicant_Type: "",
-  Organization_Name: "",
-  Email: "",
-  Phone: "",
-  Contribution_Areas: [] as string[],
-  Opportunity_Access: [] as string[],
-  Relationship_To_Opportunities: [] as string[],
-  Qualification_Evidence: "",
-  Supporting_Links: "",
-};
+export function GrowthPartnerForm({ initial }: { initial: Pathway | "" }) {
+  const [organization, setOrganization] = useState(false);
+  const [interest, setInterest] = useState(initial);
+  const [errors, setErrors] = useState<Errors>({});
+  const [phase, setPhase] = useState<"editing" | "pending" | "received">("editing");
+  const [failure, setFailure] = useState("");
+  const reference = useRef("");
+  const locked = useRef(false);
 
-type FormState = typeof initialState;
-type FieldName = keyof FormState;
-
-const STEPS = [
-  { title: "About You", description: "Your details" },
-  { title: "Contribution", description: "How you can contribute" },
-  { title: "Opportunity Access", description: "Your relationships and reach" },
-  { title: "Qualification Evidence", description: "Examples and links" },
-  { title: "Review", description: "Review your application before submitting." },
-] as const;
-
-const STEP_FIELDS: FieldName[][] = [
-  ["First_Name", "Last_Name", "Applicant_Type", "Organization_Name", "Email", "Phone"],
-  ["Contribution_Areas"],
-  ["Opportunity_Access", "Relationship_To_Opportunities"],
-  ["Qualification_Evidence", "Supporting_Links"],
-  [],
-];
-
-const REQUIRED_FIELDS: FieldName[] = [
-  "First_Name",
-  "Last_Name",
-  "Applicant_Type",
-  "Email",
-  "Phone",
-  "Contribution_Areas",
-  "Opportunity_Access",
-  "Relationship_To_Opportunities",
-  "Qualification_Evidence",
-];
-
-function stepForField(field: string): number {
-  const index = STEP_FIELDS.findIndex((fields) => fields.includes(field as FieldName));
-  return index === -1 ? 0 : index;
-}
-
-/**
- * Mirrors business-growth-audit-form.tsx's phase state machine —
- * "transition" (OpportunityApplicationTransition) is gated on the real
- * /api/leads response, never a fixed timer alone.
- */
-type Phase = "form" | "submitting" | "transition" | "success";
-
-export function GrowthPartnerForm() {
-  const [step, setStep] = useState(0);
-  const [formData, setFormData] = useState(initialState);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [submitError, setSubmitError] = useState("");
-  const [phase, setPhase] = useState<Phase>("form");
-  const submissionStarted = useRef(false);
-
-  const handleTextChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = event.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    setErrors((prev) => ({ ...prev, [name]: "" }));
-  };
-
-  const toggleMulti = (name: "Contribution_Areas" | "Opportunity_Access" | "Relationship_To_Opportunities", value: string) => {
-    setFormData((prev) => {
-      const current = prev[name];
-      const next = current.includes(value) ? current.filter((entry) => entry !== value) : [...current, value];
-
-      return { ...prev, [name]: next };
-    });
-    setErrors((prev) => ({ ...prev, [name]: "" }));
-  };
-
-  const validateFields = (fields: FieldName[]) => {
-    const nextErrors: Record<string, string> = {};
-
-    for (const field of fields) {
-      if (!REQUIRED_FIELDS.includes(field)) continue;
-      const value = formData[field];
-
-      if (field === "Contribution_Areas" && Array.isArray(value) && value.length === 0) {
-        nextErrors[field] = "Select at least one contribution area.";
-        continue;
-      }
-      if (field === "Opportunity_Access" && Array.isArray(value) && value.length === 0) {
-        nextErrors[field] = "Select at least one opportunity access type.";
-        continue;
-      }
-      if (field === "Relationship_To_Opportunities" && Array.isArray(value) && value.length === 0) {
-        nextErrors[field] = "Select at least one relationship type.";
-        continue;
-      }
-
-      if (typeof value === "string" && !value.trim()) {
-        nextErrors[field] = "This field is required.";
-      }
-    }
-
-    if (fields.includes("Email") && formData.Email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.Email)) {
-      nextErrors.Email = "Enter a valid email address.";
-    }
-    if (fields.includes("Phone") && formData.Phone && !/^[+()\d\s-]{7,20}$/.test(formData.Phone)) {
-      nextErrors.Phone = "Enter a valid phone or WhatsApp number.";
-    }
-    if (fields.includes("Organization_Name") && formData.Applicant_Type === "Organization" && !formData.Organization_Name.trim()) {
-      nextErrors.Organization_Name = "Enter your organization name.";
-    }
-    if (fields.includes("Supporting_Links") && formData.Supporting_Links) {
-      const links = formData.Supporting_Links.split(/[\n,]+/).map((link) => link.trim()).filter(Boolean);
-      if (links.some((link) => !/^https?:\/\//i.test(link))) {
-        nextErrors.Supporting_Links = "Add each link with http:// or https://.";
-      }
-    }
-
-    return nextErrors;
-  };
-
-  const validateStep = (stepIndex: number) => {
-    const nextErrors = validateFields(STEP_FIELDS[stepIndex]);
-    setErrors((prev) => ({
-      ...prev,
-      ...Object.fromEntries(STEP_FIELDS[stepIndex].map((f) => [f, nextErrors[f] ?? ""])),
-    }));
-    return Object.keys(nextErrors).length === 0;
-  };
-
-  const validateAll = () => validateFields(STEP_FIELDS.flat());
-
-  const goToNextStep = () => {
-    if (!validateStep(step)) return;
-    setStep((prev) => Math.min(prev + 1, STEPS.length - 1));
-  };
-
-  const goToPreviousStep = () => setStep((prev) => Math.max(prev - 1, 0));
-
-  const handleSubmit = async () => {
-    setSubmitError("");
-    if (submissionStarted.current) return;
-    const allErrors = validateAll();
-
-    if (Object.keys(allErrors).length > 0) {
-      setErrors(allErrors);
-      const firstErrorField = STEP_FIELDS.flat().find((field) => allErrors[field]);
-      if (firstErrorField) setStep(stepForField(firstErrorField));
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (locked.current) return;
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    const application = { ...Object.fromEntries(fields), acknowledged: fields.has("acknowledged") };
+    const { errors: invalid } = validateApplication(application);
+    setErrors(invalid);
+    setFailure("");
+    const first = Object.keys(invalid)[0];
+    if (first) {
+      requestAnimationFrame(() => form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus());
       return;
     }
 
-    submissionStarted.current = true;
-    setPhase("submitting");
-
-    const reduceMotion = prefersReducedMotion();
-    const buttonHoldMs = reduceMotion ? 0 : 450;
-    const minTransitionMs = reduceMotion ? 0 : 900;
-
-    const submission = fetch("/api/leads", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        formType: "partner",
-        ...formData,
-        // Adapt the guided application to the existing Zoho Leads field map.
-        Company: formData.Applicant_Type === "Organization"
-          ? formData.Organization_Name.trim()
-          : `${formData.First_Name} ${formData.Last_Name}`.trim(),
-        Partner_Type: formData.Applicant_Type,
-        Partnership_Interest: formData.Contribution_Areas,
-        Partnership_Motivation: [
-          `Opportunity access: ${formData.Opportunity_Access.join(", ")}`,
-          `Relationship to opportunities: ${formData.Relationship_To_Opportunities.join(", ")}`,
-          `Qualification evidence: ${formData.Qualification_Evidence.trim()}`,
-          formData.Supporting_Links.trim() ? `Supporting links: ${formData.Supporting_Links.trim()}` : "",
-        ].filter(Boolean).join("\n\n"),
-        Marketing_Channel: getLeadSource(),
-        Attribution: formTrackingPayload(newEventId()).Attribution,
-      }),
-    }).then(async (response) => ({ ok: response.ok, payload: await response.json() }));
-
-    await wait(buttonHoldMs);
-    setPhase("transition");
-
-    const start = Date.now();
-
+    locked.current = true;
+    setPhase("pending");
     try {
-      const { ok, payload } = await submission;
-
-      if (!ok || !payload.success) {
-        submissionStarted.current = false;
-        setSubmitError(payload.error || "Something prevented your application from being submitted. Please review the highlighted information and try again.");
-        setPhase("form");
+      reference.current ||= "NX-ON-" + crypto.randomUUID();
+      const response = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          formType: "partner", ...application, Lead_Reference: reference.current,
+          Marketing_Channel: getLeadSource(),
+          Attribution: adTrackingAllowed() ? getAttributionPayload() : undefined,
+        }),
+        signal: AbortSignal.timeout(40000),
+      });
+      if (response.status === 429) setFailure("Please wait a minute before trying again. Your answers are still here.");
+      else if (response.status === 400) setFailure("Please check your answers and try again.");
+      else if (response.ok && (await response.json()).success === true) {
+        setPhase("received");
+        trackEvent("partnership_application", { form_type: "partner" });
         return;
-      }
-
-      const elapsed = Date.now() - start;
-      if (elapsed < minTransitionMs) await wait(minTransitionMs - elapsed);
-
-      trackConversion("generate_lead", { form_type: "partner" });
-      setPhase("success");
-    } catch (error) {
-      console.error("Network application failed", error);
-      submissionStarted.current = false;
-      setSubmitError("We couldn't complete your submission right now. Your information has not been submitted. Please try again.");
-      setPhase("form");
+      } else throw new Error("Unconfirmed");
+    } catch {
+      setFailure("We couldn’t confirm receipt. Your answers are still here. Please contact us if you’re unsure whether to retry.");
     }
-  };
-
-  if (phase === "success") {
-    return <OpportunityApplicationReceived firstName={formData.First_Name} />;
+    locked.current = false;
+    setPhase("editing");
   }
 
-  const isLastStep = step === STEPS.length - 1;
-  const isLocked = phase === "submitting";
+  if (phase === "received") return <OpportunityApplicationReceived />;
 
-  const reviewSections: ReviewSection[] = [
-    {
-      title: "About You",
-      stepIndex: 0,
-      rows: [
-        { label: "Name", value: `${formData.First_Name} ${formData.Last_Name}`.trim() },
-        { label: "Applicant Type", value: formData.Applicant_Type },
-        ...(formData.Applicant_Type === "Organization" ? [{ label: "Organization Name", value: formData.Organization_Name }] : []),
-        { label: "Email", value: formData.Email },
-        { label: "Phone / WhatsApp", value: formData.Phone },
-      ],
-    },
-    {
-      title: "Contribution",
-      stepIndex: 1,
-      rows: [{ label: "Contribution Areas", value: formData.Contribution_Areas.join(", ") }],
-    },
-    {
-      title: "Opportunity Access",
-      stepIndex: 2,
-      rows: [
-        { label: "Opportunity Access", value: formData.Opportunity_Access.join(", ") },
-        { label: "Relationship to Potential Opportunities", value: formData.Relationship_To_Opportunities.join(", ") },
-      ],
-    },
-    {
-      title: "Qualification Evidence",
-      stepIndex: 3,
-      rows: [
-        { label: "Examples / Qualification Evidence", value: formData.Qualification_Evidence },
-        { label: "Supporting links", value: formData.Supporting_Links },
-      ],
-    },
-  ];
-
+  const pending = phase === "pending";
+  function props(field: Field, hint?: string) {
+    return {
+      name: field, required: field !== "profile",
+      "aria-invalid": !!errors[field],
+      "aria-describedby": [hint, errors[field] && field + "-error"].filter(Boolean).join(" ") || undefined,
+    };
+  }
+  function error(field: Field) {
+    return <FieldError id={field + "-error"} message={errors[field]} />;
+  }
+  function input(field: TextField, label: string, autoComplete?: string) {
+    return (
+      <div>
+        <label htmlFor={field}>{label}</label>
+        <input {...props(field)} className={s.text} type={field === "email" ? "email" : "text"}
+          autoComplete={autoComplete} id={field} maxLength={limits[field]}
+          inputMode={field === "profile" ? "url" : undefined} />
+        {error(field)}
+      </div>
+    );
+  }
+  function radios(field: "applicant" | "interest" | "status", title: string, options: readonly string[]) {
+    return (
+      <fieldset>
+        <legend>{title}</legend>
+        <div className={field === "status" ? s.status : s.choices}>
+          {options.map(option => (
+            <label key={option}>
+              <input {...props(field)} type="radio" value={option}
+                defaultChecked={field === "interest" && option === initial}
+                onChange={() => {
+                  if (field === "applicant") setOrganization(option === "Organization");
+                  if (field === "interest") setInterest(option as Pathway);
+                }} />
+              {field === "interest" ? pathways[option as Pathway].label : option}
+            </label>
+          ))}
+        </div>
+        {error(field)}
+      </fieldset>
+    );
+  }
   return (
-    <LeadFormShell
-      eyebrow="NAIROBIX · OPPORTUNITIES NETWORK"
-      title="Opportunity Network Application"
-      description="A managed network for trusted individuals and organizations who can contribute expertise, services, collaboration or relevant business opportunities. Apply to be considered; every application is reviewed and submission does not mean approval."
-      aside={<FormContext steps={[
-        "NairobiX reviews your application.",
-        "Your contribution and fit are assessed.",
-        "Qualified applicants proceed to Participant onboarding.",
-        "Approved Participants receive Opportunity Network access.",
-      ]} note="Submitting an application does not create a Participant account or grant portal access." />}
-    >
-      {phase === "transition" ? (
-        <OpportunityApplicationTransition />
-      ) : (
-        <>
-          <StepProgress step={step} />
-
-          <div className="mt-8 space-y-10" aria-busy={isLocked}>
-            {submitError ? <ErrorBanner message={submitError} /> : null}
-
-            <fieldset disabled={isLocked} className="m-0 min-w-0 space-y-10 border-0 p-0">
-              {step === 0 && (
-                <div>
-                  <SectionHeader number="01" title="About you" description="Start with the best way to identify and reach you." />
-                  <div className="grid gap-5 md:grid-cols-2">
-                    <div className="md:col-span-2">
-                      <SingleChoiceCards
-                        label="Applicant Type"
-                        name="Applicant_Type"
-                        value={formData.Applicant_Type}
-                        onSelect={(value) => {
-                          setFormData((prev) => ({ ...prev, Applicant_Type: value }));
-                          setErrors((prev) => ({ ...prev, Applicant_Type: "" }));
-                        }}
-                        options={applicantTypeOptions}
-                        required
-                        error={errors.Applicant_Type}
-                        columns={2}
-                      />
-                    </div>
-                    <FormInput label="First Name" name="First_Name" value={formData.First_Name} onChange={handleTextChange} required error={errors.First_Name} autoComplete="given-name" />
-                    <FormInput label="Last Name" name="Last_Name" value={formData.Last_Name} onChange={handleTextChange} required error={errors.Last_Name} autoComplete="family-name" />
-                    {formData.Applicant_Type === "Organization" && <div className="md:col-span-2"><FormInput label="Organization Name" name="Organization_Name" value={formData.Organization_Name} onChange={handleTextChange} required error={errors.Organization_Name} autoComplete="organization" /></div>}
-                    <FormInput label="Email" name="Email" type="email" value={formData.Email} onChange={handleTextChange} required error={errors.Email} autoComplete="email" />
-                    <FormInput label="Phone / WhatsApp" name="Phone" type="tel" value={formData.Phone} onChange={handleTextChange} required error={errors.Phone} autoComplete="tel" />
-                  </div>
-                </div>
-              )}
-
-              {step === 1 && (
-                <div>
-                  <SectionHeader number="02" title="Contribution" description="Where could your experience and capabilities strengthen the Network? Select all that apply." />
-                  <MultiChoiceCards
-                    label="Contribution Areas"
-                    name="Contribution_Areas"
-                    options={contributionAreaOptions}
-                    selected={formData.Contribution_Areas}
-                    onToggle={(value) => toggleMulti("Contribution_Areas", value)}
-                    error={errors.Contribution_Areas}
-                    required
-                  />
-                </div>
-              )}
-
-              {step === 2 && (
-                <div>
-                  <SectionHeader number="03" title="Opportunity access" description="Tell us who you can reach and how you are connected. Select all that apply." />
-                  <MultiChoiceCards
-                    label="Opportunity Access"
-                    name="Opportunity_Access"
-                    options={opportunityAccessOptions}
-                    selected={formData.Opportunity_Access}
-                    onToggle={(value) => toggleMulti("Opportunity_Access", value)}
-                    error={errors.Opportunity_Access}
-                    required
-                    columns={2}
-                  />
-                  <div className="mt-8 border-t border-white/10 pt-8">
-                    <MultiChoiceCards
-                      label="Relationship to Potential Opportunities"
-                      name="Relationship_To_Opportunities"
-                      options={relationshipOptions}
-                      selected={formData.Relationship_To_Opportunities}
-                      onToggle={(value) => toggleMulti("Relationship_To_Opportunities", value)}
-                      error={errors.Relationship_To_Opportunities}
-                      required
-                      columns={2}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {step === 3 && (
-                <div>
-                  <SectionHeader number="04" title="Qualification evidence" description="Share concise examples that demonstrate your experience, relationships or ability to contribute." />
-                  <FormTextarea
-                    label="Examples / Qualification Evidence"
-                    name="Qualification_Evidence"
-                    value={formData.Qualification_Evidence}
-                    onChange={(event) => {
-                      setFormData((prev) => ({ ...prev, Qualification_Evidence: event.target.value }));
-                      setErrors((prev) => ({ ...prev, Qualification_Evidence: "" }));
-                    }}
-                    required
-                    error={errors.Qualification_Evidence}
-                    placeholder="Relevant work, outcomes, services or examples of the opportunities you can support"
-                  />
-                  <div className="mt-6">
-                    <FormTextarea
-                      label="Supporting links"
-                      name="Supporting_Links"
-                      value={formData.Supporting_Links}
-                      onChange={(event) => {
-                        setFormData((prev) => ({ ...prev, Supporting_Links: event.target.value }));
-                        setErrors((prev) => ({ ...prev, Supporting_Links: "" }));
-                      }}
-                      rows={3}
-                      helperText="Optional. Add one link per line."
-                      error={errors.Supporting_Links}
-                      placeholder="https://your-portfolio.example"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {step === 4 && (
-                <div>
-                  <SectionHeader number="05" title="Review your application" />
-                  <ReviewSummary sections={reviewSections} onEdit={setStep} />
-                </div>
-              )}
-            </fieldset>
-
-            <div className="flex flex-col gap-4 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
-              {step > 0 ? (
-                <button
-                  type="button"
-                  onClick={goToPreviousStep}
-                  disabled={isLocked}
-                  className="text-sm font-medium text-[var(--text-secondary)] hover:text-white disabled:opacity-50"
-                >
-                  ← Back
-                </button>
-              ) : (
-                <p className="text-sm text-[var(--text-tertiary)]">We review every application with a strategic lens.</p>
-              )}
-
-              {isLastStep ? (
-                <Button type="button" onClick={handleSubmit} disabled={isLocked} variant="primary">
-                  {isLocked ? (
-                    <span className="inline-flex items-center gap-2">
-                      Submitting Application
-                      <span className="inline-flex gap-0.5" aria-hidden="true">
-                        <span className="h-1 w-1 animate-pulse rounded-full bg-current" style={{ animationDelay: "0ms" }} />
-                        <span className="h-1 w-1 animate-pulse rounded-full bg-current" style={{ animationDelay: "150ms" }} />
-                        <span className="h-1 w-1 animate-pulse rounded-full bg-current" style={{ animationDelay: "300ms" }} />
-                      </span>
-                    </span>
-                  ) : (
-                    "Submit Application →"
-                  )}
-                </Button>
-              ) : (
-                <Button type="button" onClick={goToNextStep} variant="primary">
-                  Continue →
-                </Button>
-              )}
-            </div>
+    <Container className={s.layout}>
+      <header className={s.intro}>
+        <Link href="/partnership"><ArrowLeft size={16} aria-hidden /> Opportunity Network</Link>
+        <h1>Apply to partner.</h1>
+        <p>Tell us who you work with and where NairobiX could help. A real business relationship is enough to start the conversation.</p>
+        <p>We review each application individually. Any referral fees, project scope and responsibilities are agreed separately.</p>
+      </header>
+      <form method="post" noValidate onSubmit={submit} aria-busy={pending} className={s.form}
+        onChange={event => {
+          const field = event.target.name as Field;
+          if (errors[field]) setErrors(current => ({ ...current, [field]: undefined }));
+        }}>
+        <fieldset disabled={pending} className={s.body}>
+          <legend>01 / About you</legend>
+          {radios("applicant", "Applicant type", applicants)}
+          <div className={s.pair}>
+            {input("name", "Full name", "name")}
+            {input("email", "Email address", "email")}
           </div>
-        </>
-      )}
-    </LeadFormShell>
-  );
-}
-
-function StepProgress({ step }: { step: number }) {
-  return (
-    <div>
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-primary)]">{STEPS[step].title}</p>
-      <p aria-live="polite" className="sr-only">
-        Step {step + 1} of {STEPS.length}: {STEPS[step].title}
-      </p>
-      <ol className="mt-3 flex items-center gap-2" aria-label="Network application progress">
-        {STEPS.map((item, index) => {
-          const isActive = index === step;
-          const isDone = index < step;
-          return (
-            <li key={item.title} className="flex flex-1 items-center gap-2 last:flex-none">
-              <span
-                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition ${
-                  isActive
-                    ? "bg-[var(--color-primary)] text-[var(--color-on-primary)]"
-                    : isDone
-                      ? "bg-white/15 text-white"
-                      : "bg-white/5 text-[var(--text-tertiary)]"
-                }`}
-              >
-                {index + 1}
-              </span>
-              <span className={`hidden text-xs font-medium sm:inline ${isActive ? "text-white" : "text-[var(--text-tertiary)]"}`}>{item.title}</span>
-              {index < STEPS.length - 1 && <span className="h-px flex-1 bg-white/10" aria-hidden />}
-            </li>
-          );
-        })}
-      </ol>
-    </div>
+          {organization && input("organization", "Organization name", "organization")}
+          {input("activity", "What do you do?")}
+          {input("profile", "Website, LinkedIn or business profile (optional)", "url")}
+          <h2>02 / Working together</h2>
+          {radios("interest", "Partnership interest", interests)}
+          <div>
+            <label htmlFor="context" aria-live="polite">{pathways[interest || "both"].question}</label>
+            <p className={s.hint} id="guidance">Two or three sentences are enough. Leave out client names, contact details and confidential information.</p>
+            <textarea {...props("context", "guidance")} className={s.text} rows={4} maxLength={limits.context} id="context" />
+            {error("context")}
+          </div>
+          {radios("status", "Which best describes your situation?", opportunities)}
+          <div>
+            <label className={s.check}>
+              <input {...props("acknowledged")} type="checkbox" />
+              <span>I confirm this information is accurate and I’ve read the <a href="/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</span>
+            </label>
+            {error("acknowledged")}
+          </div>
+          <input type="text" name="fax" hidden tabIndex={-1} autoComplete="off" aria-hidden />
+          {failure && <p role="alert">{failure} <Link href="/contact">Contact NairobiX</Link></p>}
+          <Button type="submit" disabled={pending} className="gap-3 justify-self-start">
+            {pending ? "Submitting…" : "Submit application"} <ArrowUpRight size={18} aria-hidden />
+          </Button>
+        </fieldset>
+        <span className="sr-only" role="status">{pending ? "Submitting your application" : ""}</span>
+      </form>
+    </Container>
   );
 }

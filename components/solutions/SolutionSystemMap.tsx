@@ -1,5 +1,6 @@
 "use client";
 
+import { solutionPath } from "@/lib/solution-path";
 import Link from "next/link";
 import { useState } from "react";
 import type { SolutionDetail } from "@/lib/site-data";
@@ -85,7 +86,7 @@ export function SolutionSystemMap({ categories }: { categories: Category[] }) {
             How {active.title} connects
           </p>
           <Link
-            href={`/solutions/${active.id}`}
+            href={solutionPath(active.id)}
             className="group inline-flex items-center gap-1.5 text-sm font-semibold text-white transition hover:text-[var(--color-primary)]"
           >
             View {active.title} in full

@@ -39,7 +39,8 @@ export function ImageFrame({
         src={src}
         alt={alt}
         fill
-        preload={preload}
+        loading={preload ? "eager" : "lazy"}
+        fetchPriority={preload ? "high" : undefined}
         sizes={sizes}
         className="object-cover transition-transform duration-500 ease-out hover:scale-[1.015]"
       />

@@ -1,3 +1,4 @@
+import { engagement } from "@/lib/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -52,12 +53,12 @@ export function ConceptDisclosure({ className = "" }: { className?: string }) {
 }
 
 /** A slim, contextual call to action between sections. */
-export function InlineCTA({ lead, primary, secondary = "Talk to Us" }: { lead: string; primary: string; secondary?: string }) {
+export function InlineCTA({ lead, primary, secondary = "Book a consultation" }: { lead: string; primary: string; secondary?: string }) {
   return (
     <div className="flex flex-col gap-5 border-y border-white/10 py-7 lg:flex-row lg:items-center lg:justify-between">
       <p className="max-w-xl font-display text-xl leading-snug text-white">{lead}</p>
       <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-        <Button href="/business-growth-audit" variant="primary" size="md">
+        <Button href={engagement.href} variant="primary" size="md">
           {`${primary} →`}
         </Button>
         <Button href={BOOKING_URL} variant="secondary" size="md">

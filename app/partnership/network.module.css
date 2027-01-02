@@ -1,0 +1,76 @@
+.hero,.scene,.qualify,.faq { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); align-items:center; gap:4% }
+.hero { padding-block:clamp(50px,6.6vw,108px) }
+.hero > div h1 { font-size:min(5.75vw,5.55rem); line-height:1.04; margin:24px 0 }
+.hero > div h1 span { color:#d8d6d1 }
+.intro { max-width:47ch; color:#dededa }
+.actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px 28px; margin-top:30px }
+.actions a:last-child,.capabilities a { display:inline-flex; gap:10px; align-items:center; min-height:44px; font-size:1rem; font-weight:550; border-bottom:1px solid var(--color-primary) }
+.actions a:last-child svg,.capabilities svg { color:var(--color-primary) }
+.actions a:last-child:hover,.capabilities a:hover { color:var(--accent) }
+.drawing { width:100%; height:auto; display:block }
+.routes { margin-top:clamp(28px,4vw,60px); border-block:1px solid var(--rule) }
+.routes article { display:grid; grid-template-columns:8fr 46fr 46fr; padding-block:clamp(32px,4vw,56px) }
+.routes article + article { border-top:1px solid var(--rule) }
+.routes article > span { padding-top:7px }
+.routes article h3 { margin:0; max-width:13ch }
+.routes a:hover { color:#823308 }
+.practice,.faq { padding-block:clamp(60px,6vw,94px) }
+.examples { margin-top:36px }
+.selector { display:flex; gap:clamp(24px,4vw,66px); border-bottom:1px solid var(--rule) }
+.selector button { padding:14px 0; margin-bottom:-1px; border-bottom:3px solid transparent; color:#c6c6c7; font-weight:550; text-align:left }
+.selector button[aria-pressed=true] { border-color:var(--color-primary); color:white }
+.selector button:hover { color:var(--accent) }
+.scene { margin-block:40px 60px; grid-template-columns:46fr 48fr; gap:6% }
+.photo { position:relative; aspect-ratio:1.4; overflow:hidden; border-radius:var(--radius-image) }
+.copy span,.faq > div > p { color:#ff9146; font:550 .75rem/1.5 var(--font-geist-mono),monospace; letter-spacing:.14em; text-transform:uppercase }
+.copy p,.capabilities p { color:#dededa }
+.copy p+p,.qualify p+p { margin-top:16px }
+.capabilities { border-top:1px solid var(--rule); display:grid; grid-template-columns:35fr 58fr; gap:7%; padding-top:32px }
+.capabilities > div h3,.steps li h3 { font-size:clamp(1.7rem,2.6vw,2.3rem); margin-block:12px }
+.capabilities > div > div { display:flex; flex-wrap:wrap; column-gap:24px; margin-top:16px }
+.qualify { align-items:start }
+.qualify h2 { max-width:17ch }
+.steps { margin-top:48px; display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--rule); padding-top:32px }
+.steps li { padding-inline:clamp(18px,2vw,34px); font-size:1rem }
+.steps li:first-child { padding-left:0 }
+.steps li:last-child { padding-right:0 }
+.steps li+li { border-left:1px solid var(--rule) }
+.faq { grid-template-columns:35fr 58fr; gap:7%; align-items:start }
+@media (prefers-reduced-motion:no-preference) {
+  .signal { stroke-dasharray:.12 .88; animation:travel 3.5s ease-in-out 1 }
+  .copy { animation:appear .35s ease-out }
+  .selector button { transition:color .2s,border-color .2s }
+}
+@keyframes travel { from { stroke-dashoffset:.12 } to { stroke-dashoffset:-1 } }
+@keyframes appear { from { opacity:.45; transform:translateY(6px) } }
+@media (max-width:1000px) {
+  .hero > div h1 { font-size:5.7vw }
+  .actions { gap:12px }
+  .steps { grid-template-columns:1fr 1fr; gap:32px }
+  .steps li,.steps li+li { padding:0; border:none }
+  .scene { gap:4%; grid-template-columns:40fr 56fr }
+  .photo { aspect-ratio:auto; align-self:stretch }
+}
+@media (max-width:760px) {
+  .hero,.scene,.qualify,.faq,.capabilities { grid-template-columns:100%; gap:28px }
+  .hero { padding-block:44px 30px }
+  .hero > div h1 { font-size:min(11vw,4.5rem) }
+  .drawing { max-width:440px; margin:auto }
+  .actions { column-gap:22px; margin-top:22px }
+  .actions a:last-child { font-size:.9rem }
+  .routes article { grid-template-columns:42px 1fr; row-gap:18px }
+  .routes article > div { grid-column:2 }
+  .routes article h3 { max-width:none }
+  .selector { gap:12px; justify-content:space-between }
+  .selector button { font-size:clamp(.8rem,3.45vw,1rem); line-height:1.35; text-wrap:balance }
+  .photo { aspect-ratio:1.78 }
+  .scene { margin-block:24px 40px }
+  .qualify h2 { margin-bottom:0 }
+  .steps { margin-top:30px }
+}
+@media (max-width:520px) {
+  .steps { grid-template-columns:1fr; gap:22px }
+  .steps li { display:grid; grid-template-columns:42px 1fr; align-items:baseline }
+  .steps li h3 { margin:0 0 6px }
+  .steps p { grid-column:2 }
+}

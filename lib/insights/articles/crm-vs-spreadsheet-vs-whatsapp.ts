@@ -2,16 +2,17 @@ import type { InsightArticleInput } from "../types";
 
 export const crmVsSpreadsheetVsWhatsapp: InsightArticleInput = {
   slug: "crm-vs-spreadsheet-vs-whatsapp",
-  category: "Systems",
+  category: "Business Systems",
+  tags: ["customer management"],
   title: "CRM, Spreadsheet or WhatsApp: What Should Your Business Actually Use?",
   seoTitle: "CRM vs Spreadsheet vs WhatsApp",
   dek: "They are not three competing answers to the same question. Each is built to hold something different — and the right choice depends on what your business has outgrown.",
   description:
     "An honest comparison of the three tools most growing businesses use to manage customers, the signals that manual follow-up has stopped working, and a staged path that avoids buying a CRM nobody uses.",
   publishedDate: "2026-09-30",
-  heroImage: "/images/photography/pexels-thirdman-5058915.jpg",
-  heroImageAlt: "A man in a desk chair writing in a notebook beside a large monitor.",
-  relatedSolutionIds: ["crm-sales", "business-automation"],
+  heroImage: "/images/insights/5058915.webp",
+  heroImageAlt: "A man with a notebook at a desktop workstation.",
+  relatedSolutionIds: ["crm-business-systems"],
   related: ["whatsapp-is-not-a-crm", "why-businesses-have-leads-but-lose-sales", "what-to-automate-first"],
   sections: [
     {

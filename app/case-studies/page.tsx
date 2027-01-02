@@ -1,3 +1,4 @@
+import { engagement } from "@/lib/navigation";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -45,7 +46,7 @@ export default function CaseStudiesPage() {
               src="/images/photography/case studies page S1.jpg"
               alt=""
               fill
-              preload
+              loading="eager" fetchPriority="high"
               sizes="100vw"
               className="object-cover object-[center_42%] brightness-[0.72] saturate-[0.82]"
             />
@@ -74,7 +75,7 @@ export default function CaseStudiesPage() {
         <Section tone="core">
           <p className={`${MONO} text-white/50`}>Featured concept case</p>
           <Link href={`/case-studies/${featured.slug}`} className="group mt-8 grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-16">
-            <SystemPortrait image={featured.image} imageAlt={featured.imageAlt} fragments={featured.portrait} preload />
+            <SystemPortrait image={featured.image} imageAlt={featured.imageAlt} fragments={featured.portrait} />
             <div>
               <p className={`${MONO} flex flex-wrap gap-x-3`}>
                 <span className="text-[var(--color-primary)]">Concept case study</span>
@@ -162,20 +163,19 @@ export default function CaseStudiesPage() {
           </div>
         </Section>
 
-        {/* Assessment */}
+        {/* Next step */}
         <Section tone="focus" seam="signal">
           <div className="mx-auto max-w-2xl text-center">
             <Heading variant="display-md">Give us your business problem. This is how we&apos;ll think about it.</Heading>
             <p className="mt-5 text-lg leading-8 text-[var(--text-secondary)]">
-              The Business Growth Assessment starts the same way every case here does: with your context, your
-              constraints and what you&apos;re trying to achieve.
+              Tell us about your context, your constraints and what you’re trying to achieve.
             </p>
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-              <Button href="/business-growth-audit" variant="primary">
-                Unlock Your Growth
+              <Button href={engagement.href} variant="primary">
+                {engagement.label}
               </Button>
               <Button href={BOOKING_URL} variant="secondary">
-                Talk to Us →
+                Book a consultation →
               </Button>
             </div>
           </div>

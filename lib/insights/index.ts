@@ -1,4 +1,4 @@
-import type { InsightArticle, InsightArticleInput, InsightBlock, InsightCategory } from "./types";
+import type { InsightArticle, InsightArticleInput, InsightBlock } from "./types";
 import { leadsButLostSales } from "./articles/leads-but-lost-sales";
 import { whatsappIsNotACrm } from "./articles/whatsapp-is-not-a-crm";
 import { crmVsSpreadsheetVsWhatsapp } from "./articles/crm-vs-spreadsheet-vs-whatsapp";
@@ -52,8 +52,17 @@ function withReadingTime(article: InsightArticleInput): InsightArticle {
   return { ...article, wordCount, readTime: `${minutes} min read` };
 }
 
-/** Editorial order: the featured article first, then the library. */
-export const INSIGHTS: InsightArticle[] = [
+const dateFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+});
+
+export function formatInsightDate(date: string) {
+  return dateFormat.format(new Date(date));
+}
+
+// Static pages publish on rebuild. Compare ISO calendar dates in Nairobi.
+const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Nairobi" }).format(new Date());
+const articles: InsightArticleInput[] = [
   leadsButLostSales,
   whatsappIsNotACrm,
   marketingSalesCrmOneSystem,
@@ -61,19 +70,21 @@ export const INSIGHTS: InsightArticle[] = [
   aiInASmallBusiness,
   yourWebsiteIsNotABrochure,
   crmVsSpreadsheetVsWhatsapp,
-].map(withReadingTime);
-
-export const FEATURED_INSIGHT_SLUG = leadsButLostSales.slug;
-
-/** Topic index for /insights, in reading order. Every topic has at least one article. */
-export const INSIGHT_TOPICS: { category: InsightCategory; description: string }[] = [
-  { category: "Growth", description: "How acquisition, conversion and measurement fit together." },
-  { category: "Systems", description: "Choosing and structuring the tools a business runs on." },
-  { category: "CRM & Sales", description: "Turning enquiries into customers, consistently." },
-  { category: "Automation", description: "Deciding what to automate, and what to leave human." },
-  { category: "AI", description: "Where AI earns its place, and where it doesn't." },
-  { category: "Digital", description: "Websites and digital experiences that do real work." },
 ];
+
+export const INSIGHTS = articles
+  .filter((article) => !article.draft && article.publishedDate <= today)
+  .sort((a, b) => b.publishedDate.localeCompare(a.publishedDate))
+  .map(withReadingTime);
+
+// Lead story first. Only published, unique selections reach the page.
+const selection = [marketingSalesCrmOneSystem, yourWebsiteIsNotABrochure, whatToAutomateFirst];
+export const featured = selectArticles(selection.map(article => article.slug));
+
+export function selectArticles(slugs: string[], exclude?: string) {
+  return [...new Set(slugs)].filter(slug => slug !== exclude)
+    .map(getInsight).filter(article => article !== undefined).slice(0, 3);
+}
 
 export function getInsight(slug: string) {
   return INSIGHTS.find((article) => article.slug === slug);

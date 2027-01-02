@@ -1,5 +1,7 @@
 "use client";
 
+import { measureAction } from "@/lib/measurement";
+
 import Link from "next/link";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { FormInput, FormTextarea } from "@/components/forms/FormField";
@@ -41,6 +43,7 @@ const initialData: GrowthData = {
 };
 
 export function UnlockGrowthForm() {
+  const conversionSent = useRef(false);
   const [step, setStep] = useState(0);
   const [data, setData] = useState(initialData);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -68,6 +71,7 @@ export function UnlockGrowthForm() {
   useEffect(() => { if (step > 0) headingRef.current?.focus(); }, [step]);
 
   const setField = (field: keyof GrowthData, value: string) => {
+    measureAction("enquiry_start", { form_type: "growth_assessment" });
     setData((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: "" }));
   };
@@ -151,12 +155,15 @@ Business challenge: ${data.BusinessChallenge.trim()}` : ""}\nRole / Position: ${
     try {
       const response = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const result = await response.json();
-      if (!response.ok || !result.success) {
+      if (!response.ok || result.success !== true) {
         setSubmitError(result.error || "We couldn't submit your enquiry. Your answers are still here — please try again.");
         return;
       }
       try { sessionStorage.removeItem(STORAGE_KEY); } catch {}
-      trackEvent("assessment_complete", { form_type: "growth_assessment", growth_priority: data.GrowthPriorities.join("; ") }, { eventId, userData: { email: data.Email, phone: data.Phone } });
+      if (!conversionSent.current) {
+        conversionSent.current = true;
+        trackEvent("assessment_complete", { form_type: "growth_assessment" }, { eventId });
+      }
       setSuccess(true);
     } catch {
       setSubmitError("We couldn't submit your enquiry. Your answers are still here — please try again.");

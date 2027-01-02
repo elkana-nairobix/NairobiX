@@ -44,8 +44,8 @@ export function OnThisPage({ items }: { items: Item[] }) {
 
   return (
     <nav aria-label="On this page">
-      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/50">On this page</p>
-      <ol className="mt-4 space-y-0.5 border-l border-white/10">
+      <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-black/70">On this page</p>
+      <ol className="mt-4 space-y-0.5 border-l border-black/20">
         {items.map((item) => {
           const active = item.id === activeId;
           return (
@@ -53,10 +53,10 @@ export function OnThisPage({ items }: { items: Item[] }) {
               <a
                 href={`#${item.id}`}
                 aria-current={active ? "location" : undefined}
-                className={`-ml-px block border-l py-1.5 pl-4 text-[13px] leading-5 transition-colors duration-200 ${
+                className={`-ml-px block border-l py-1.5 pl-4 text-sm leading-5 transition-colors duration-200 ${
                   active
-                    ? "border-[var(--color-primary)] text-white"
-                    : "border-transparent text-white/55 hover:text-white/85"
+                    ? "border-[var(--color-primary)] text-black font-semibold"
+                    : "border-transparent text-black/70 hover:text-black"
                 }`}
               >
                 {item.heading}

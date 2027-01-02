@@ -662,20 +662,6 @@
     }
   }
 
-  /* Legal documents — see components/legal/LegalPage.tsx. */
-  .legal-prose {
-    font-size: 1rem;
-    line-height: 1.75rem;
-    color: var(--text-secondary);
-  }
-  .legal-prose > * + * { margin-top: 1rem; }
-  .legal-prose ul,
-  .legal-prose ol { padding-left: 1.25rem; }
-  .legal-prose ul { list-style: disc; }
-  .legal-prose ol { list-style: decimal; }
-  .legal-prose li + li { margin-top: 0.5rem; }
-  .legal-prose li::marker { color: var(--color-primary); }
-  .legal-prose strong { font-weight: 600; color: rgba(255, 255, 255, 0.92); }
 
   /* Nia idle personality micro-movements — see lib/useNiaPersonality.ts.
      Deliberately small: this is a resting business tool getting an

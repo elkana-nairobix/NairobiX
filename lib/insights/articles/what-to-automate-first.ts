@@ -2,15 +2,16 @@ import type { InsightArticleInput } from "../types";
 
 export const whatToAutomateFirst: InsightArticleInput = {
   slug: "what-to-automate-first",
-  category: "Automation",
+  category: "AI & Automation",
+  tags: ["workflow"],
   title: "What Should You Automate First in a Growing Business?",
   dek: "The best first automation is rarely the most impressive one. It is the task that happens often, follows a clear rule, and costs you something every time it is late or forgotten.",
   description:
     "A practical framework for choosing what to automate — frequency, rule clarity, cost of delay and cost of error — plus how to go from a business problem to a small, measurable automation.",
   publishedDate: "2026-09-30",
-  heroImage: "/images/photography/operations-workflow.webp",
-  heroImageAlt: "A man working at a laptop on a standing desk in a warehouse office.",
-  relatedSolutionIds: ["business-automation", "crm-sales", "ai-solutions"],
+  heroImage: "/images/insights/4487361.webp",
+  heroImageAlt: "Two warehouse workers moving cartons through an inventory aisle.",
+  relatedSolutionIds: ["ai-automation", "crm-business-systems"],
   related: ["ai-in-a-small-business", "why-businesses-have-leads-but-lose-sales", "crm-vs-spreadsheet-vs-whatsapp"],
   sections: [
     {

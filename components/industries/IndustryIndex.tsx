@@ -1,5 +1,6 @@
 "use client";
 
+import { solutionPath } from "@/lib/solution-path";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -40,7 +41,7 @@ function IndustryDetail({ industry, solutions }: { industry: IndustryContext; so
           {relevant.map((s) => (
             <li key={s.id}>
               <Link
-                href={`/solutions/${s.id}`}
+                href={solutionPath(s.id)}
                 className="inline-flex min-h-8 items-center rounded-full border border-white/15 px-3.5 text-[13px] text-white/85 transition-colors hover:border-[var(--color-primary)]/60 hover:text-white"
               >
                 {s.title}

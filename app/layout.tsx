@@ -7,7 +7,22 @@ import { CookieConsent } from "@/components/privacy/CookieConsent";
 import { SITE_URL, HOME_TITLE, HOME_DESCRIPTION } from "@/lib/seo";
 import { TRACKING } from "@/lib/tracking-config";
 import { localBusinessJsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/structured-data";
+import { INSIGHTS } from "@/lib/insights";
+import { INDUSTRIES, CASE_STUDIES } from "@/lib/site-data";
+import { solutionSlugs } from "@/lib/solution-slugs";
 import "./globals.css";
+
+// Pass only published identifiers to the client, never the article bodies.
+const publicPages = Object.fromEntries([
+  ...["/", "/solutions", "/about", "/insights", "/get-started", "/contact", "/partner",
+    "/partnership", "/request-solution", "/business-growth-audit", "/book", "/growth-systems",
+    "/industries", "/case-studies", "/privacy-policy", "/terms-of-service", "/cookie-policy",
+    ...solutionSlugs.map(slug => "/solutions/" + slug),
+    ...INDUSTRIES.map(item => "/industries/" + item.slug),
+    ...CASE_STUDIES.map(item => "/case-studies/" + item.slug),
+  ].map(path => [path, ""]),
+  ...INSIGHTS.map(article => ["/insights/" + article.slug, article.category]),
+]);
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -23,7 +38,7 @@ const fraunces = Fraunces({
   variable: "--font-fraunces",
   subsets: ["latin"],
   weight: "variable",
-  axes: ["opsz", "SOFT", "WONK"],
+  axes: ["opsz"],
 });
 
 export const metadata: Metadata = {
@@ -65,7 +80,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <JsonLd data={websiteJsonLd()} />
         <JsonLd data={localBusinessJsonLd()} />
 
-        <CookieConsent />
+        <CookieConsent pages={publicPages} />
         <AttributionTracker />
 
         {children}

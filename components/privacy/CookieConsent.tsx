@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { activatePage, measurePage, pageFields, publicPage, pixelPage, type PublicPages } from "@/lib/measurement";
 import { TRACKING } from "@/lib/tracking-config";
 import { COOKIE_CONSENT_KEY, hasGpcSignal } from "@/lib/cookie-consent";
-
-const CONSENT_EVENT = "nairobix:consent-change";
 
 type ConsentChoice = { version: 1; analytics: boolean; marketing: boolean };
 type DraftChoice = { analytics: boolean; marketing: boolean };
@@ -39,27 +38,28 @@ function appendScript(id: string, src: string) {
   const script = document.createElement("script");
   script.id = id;
   script.async = true;
+  script.referrerPolicy = "no-referrer";
   script.src = src;
   document.head.appendChild(script);
 }
 
-function loadGoogleTag(id: string) {
-  if (document.getElementById("nairobix-ga4") || document.getElementById("nairobix-google-ads")) return;
-  appendScript(id, `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id === "nairobix-ga4" ? TRACKING.ga4Id : TRACKING.googleAdsId)}`);
-}
-
 function ensureGoogleLayer(analytics: boolean, marketing: boolean) {
-  window.dataLayer = window.dataLayer ?? [];
-  window.gtag = window.gtag ?? function gtag(...args: unknown[]) { window.dataLayer?.push(args); };
-  if (document.documentElement.dataset.nxGoogleConsentDefault !== "true") {
+  const state = document.documentElement.dataset;
+  window.dataLayer ??= [];
+  window.gtag ??= function gtag() {
+    // Consent commands use the Google arguments queue, including in GTM mode.
+    // eslint-disable-next-line prefer-rest-params
+    window.dataLayer?.push(arguments);
+  };
+  if (!state.nxGoogleConsent) {
     window.gtag("consent", "default", {
-      analytics_storage: "denied",
-      ad_storage: "denied",
-      ad_user_data: "denied",
-      ad_personalization: "denied",
+      analytics_storage: "denied", ad_storage: "denied",
+      ad_user_data: "denied", ad_personalization: "denied",
     });
-    document.documentElement.dataset.nxGoogleConsentDefault = "true";
   }
+  const consent = JSON.stringify([analytics, marketing]);
+  if (state.nxGoogleConsent === consent) return;
+  state.nxGoogleConsent = consent;
   window.gtag("consent", "update", {
     analytics_storage: analytics ? "granted" : "denied",
     ad_storage: marketing ? "granted" : "denied",
@@ -67,24 +67,32 @@ function ensureGoogleLayer(analytics: boolean, marketing: boolean) {
     ad_personalization: marketing ? "granted" : "denied",
   });
 
-  if (analytics) {
-    const configured = document.documentElement.dataset.nxGaConfigured === "true";
-    if (!configured) {
-      window.gtag("js", new Date());
-      window.gtag("config", TRACKING.ga4Id, { send_page_view: false });
-      document.documentElement.dataset.nxGaConfigured = "true";
-      loadGoogleTag("nairobix-ga4");
+  if (TRACKING.gtmId) {
+    // The container currently owns analytics only. Meta has its own consent gate.
+    const start = analytics && !state.nxGoogleStarted;
+    if (start) {
+      state.nxGoogleStarted = "true";
+      window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
     }
+    if (state.nxGoogleStarted) {
+      window.dataLayer.push({
+        event: "nx_consent", nx_analytics: analytics, nx_marketing: marketing,
+        ...(analytics ? pageFields() : {}),
+      });
+    }
+    if (start) appendScript("nairobix-google-tag-manager", "https://www.googletagmanager.com/gtm.js?id=" + TRACKING.gtmId);
+    return;
   }
 
-  if (marketing && TRACKING.googleAdsId) {
-    const configured = document.documentElement.dataset.nxAdsConfigured === "true";
-    if (!configured) {
-      window.gtag("config", TRACKING.googleAdsId, { allow_enhanced_conversions: true });
-      document.documentElement.dataset.nxAdsConfigured = "true";
-      loadGoogleTag("nairobix-google-ads");
-    }
-  }
+  // Transitional direct owner, retained until the verified GTM cutover.
+  if (!analytics || state.nxGoogleStarted) return;
+  state.nxGoogleStarted = "true";
+  window.gtag("js", new Date());
+  window.gtag("set", pageFields());
+  window.gtag("config", TRACKING.ga4Id, {
+    send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
+  });
+  appendScript("nairobix-ga4", "https://www.googletagmanager.com/gtag/js?id=" + TRACKING.ga4Id);
 }
 
 function ensureMetaPixel() {
@@ -101,44 +109,77 @@ function ensureMetaPixel() {
     window.fbq = fbq;
     window._fbq = fbq;
     appendScript("nairobix-meta-pixel", "https://connect.facebook.net/en_US/fbevents.js");
+    window.fbq("set", "autoConfig", false, TRACKING.metaPixelId);
     window.fbq("init", TRACKING.metaPixelId);
   }
   window.fbq("consent", "grant");
 }
 
 function syncTracking(choice: ConsentChoice) {
-  const analytics = choice.analytics;
-  const marketing = choice.marketing && !hasGpcSignal();
-  if (analytics || marketing || document.documentElement.dataset.nxGaConfigured === "true" || document.documentElement.dataset.nxAdsConfigured === "true") {
-    ensureGoogleLayer(analytics, marketing);
+  try {
+    applyTracking(choice);
+  } catch {
+    // A blocked vendor must not interrupt consent changes or navigation.
   }
-  if (marketing) {
+}
+
+function applyTracking(choice: ConsentChoice) {
+  const analytics = publicPage() && choice.analytics && !!TRACKING.ga4Id;
+  if (TRACKING.ga4Id) Object.assign(window, { ["ga-disable-" + TRACKING.ga4Id]: !analytics });
+  const marketing = publicPage() && choice.marketing && !hasGpcSignal();
+  if (publicPage() || document.documentElement.dataset.nxGoogleStarted) ensureGoogleLayer(analytics, marketing);
+  if (marketing && pixelPage()) {
     ensureMetaPixel();
-    if (TRACKING.gtmId) {
-      appendScript("nairobix-google-tag-manager", `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(TRACKING.gtmId)}`);
-    }
   } else if (window.fbq && TRACKING.metaPixelId) {
     window.fbq("consent", "revoke");
   }
 }
 
-function clearOptionalCookies() {
-  const names = document.cookie.split(";").map((cookie) => cookie.trim().split("=")[0]);
-  const optional = names.filter((name) => /^(_ga|_gid|_gat|_gcl_|_fbp$|_fbc$)/.test(name));
+function clearDeclinedStorage(choice: DraftChoice | null) {
+  try {
+    if (!choice?.marketing) {
+      for (const key of ["nx_lead_source", "nx_lead_source_medium", "nx_lead_source_campaign", "nx_touch_v1"]) {
+        window.localStorage.removeItem(key);
+      }
+    }
+    if (!choice?.analytics) {
+      for (const key of Object.keys(sessionStorage)) {
+        if (key.startsWith("nx_evt_")) sessionStorage.removeItem(key);
+      }
+    }
+  } catch {
+    // Storage can be restricted by browser privacy settings.
+  }
+  let cookies: string;
+  try { cookies = document.cookie; } catch { return; }
+  const names = cookies.split(";").map((cookie) => cookie.trim().split("=")[0]);
+  const optional = names.filter((name) =>
+    (!choice?.analytics && /^(_ga($|_)|_gid$|_gat)/.test(name)) ||
+    (!choice?.marketing && /^(_gcl_|_fbp$|_fbc$)/.test(name))
+  );
   for (const name of optional) {
     document.cookie = `${name}=; Max-Age=0; path=/; SameSite=Lax`;
     document.cookie = `${name}=; Max-Age=0; path=/; domain=.nairobix.com; SameSite=Lax`;
   }
 }
 
-export function CookiePreferencesButton({ className = "" }: { className?: string }) {
+function updateTracking(next: ConsentChoice | null) {
+  // A running third-party script cannot be unloaded by removing its script element.
+  const unload = (!next?.analytics && document.documentElement.dataset.nxGoogleStarted) ||
+    (!next?.marketing && document.getElementById("nairobix-meta-pixel"));
+  syncTracking(next ?? { version: 1, analytics: false, marketing: false });
+  clearDeclinedStorage(next);
+  if (unload) window.location.reload();
+}
+
+export function CookiePreferencesButton({ className = "", label = "Cookie preferences" }: { className?: string; label?: string }) {
   return (
     <button
       type="button"
       className={className}
       onClick={() => window.dispatchEvent(new Event("nairobix:open-cookie-preferences"))}
     >
-      Cookie preferences
+      {label}
     </button>
   );
 }
@@ -169,46 +210,46 @@ function Toggle({
   );
 }
 
-export function CookieConsent() {
+export function CookieConsent({ pages }: { pages: PublicPages }) {
   const pathname = usePathname();
   const [choice, setChoice] = useState<ConsentChoice | null>(null);
   const [ready, setReady] = useState(false);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [draft, setDraft] = useState<DraftChoice>({ analytics: false, marketing: false });
   const closeRef = useRef<HTMLButtonElement>(null);
+  const manageRef = useRef<HTMLButtonElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const lastPageRef = useRef({ pathname: "", analytics: false, marketing: false });
   const gpc = ready && hasGpcSignal();
 
+  const restoreFocus = useCallback(() => {
+    requestAnimationFrame(() => {
+      const opener = openerRef.current;
+      // Opening preferences unmounts the notice and its original button.
+      (opener?.isConnected ? opener : manageRef.current)?.focus();
+    });
+  }, []);
+
   const applyChoice = useCallback((next: DraftChoice) => {
-    const saved: ConsentChoice = { version: 1, analytics: next.analytics, marketing: next.marketing && !hasGpcSignal() };
+    let saved: ConsentChoice = { version: 1, analytics: next.analytics, marketing: next.marketing && !hasGpcSignal() };
     try {
       window.localStorage.setItem(COOKIE_CONSENT_KEY, JSON.stringify(saved));
     } catch {
-      // The selection still applies for this visit if browser storage is unavailable.
+      // Other measurement code reads storage. Fail closed if it cannot be updated.
+      try { window.localStorage.removeItem(COOKIE_CONSENT_KEY); } catch { /* Storage is blocked. */ }
+      saved = { version: 1, analytics: false, marketing: false };
     }
     setChoice(saved);
     setDraft({ analytics: saved.analytics, marketing: saved.marketing });
     setPreferencesOpen(false);
-    requestAnimationFrame(() => openerRef.current?.focus());
-    syncTracking(saved);
-    if (!saved.marketing) {
-      clearOptionalCookies();
-      try {
-        window.localStorage.removeItem("nx_lead_source");
-        window.localStorage.removeItem("nx_lead_source_medium");
-        window.localStorage.removeItem("nx_lead_source_campaign");
-        window.localStorage.removeItem("nx_touch_v1");
-      } catch {
-        // Clearing optional attribution is best effort when storage is blocked.
-      }
-    }
-    window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: saved }));
-  }, []);
+    restoreFocus();
+    updateTracking(saved);
+  }, [restoreFocus]);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       const stored = readChoice();
+      clearDeclinedStorage(stored);
       setChoice(stored);
       setDraft({ analytics: stored?.analytics ?? false, marketing: stored?.marketing ?? false });
       setReady(true);
@@ -218,19 +259,22 @@ export function CookieConsent() {
 
   useEffect(() => {
     if (!ready) return;
-    const analytics = choice?.analytics === true;
-    const marketing = choice?.marketing === true && !hasGpcSignal();
-    if (choice) syncTracking(choice);
-
+    const allowed = activatePage(pathname, pages);
+    const analytics = allowed && choice?.analytics === true && !!TRACKING.ga4Id;
+    const marketing = allowed && choice?.marketing === true && !hasGpcSignal();
     const previous = lastPageRef.current;
-    if (analytics && (pathname !== previous.pathname || !previous.analytics)) {
-      window.gtag?.("event", "page_view", { page_path: pathname, page_location: window.location.href.split("?")[0] });
-    }
+    syncTracking(choice ?? { version: 1, analytics: false, marketing: false });
+    if (analytics && (pathname !== previous.pathname || !previous.analytics)) measurePage(pages);
     if (marketing && (pathname !== previous.pathname || !previous.marketing)) {
-      window.fbq?.("track", "PageView");
+      try {
+        if (pixelPage()) window.fbq?.("track", "PageView");
+      } catch {
+        // Keep first-party attribution independent of the Pixel.
+      }
+      window.dispatchEvent(new Event("nairobix:marketing-page"));
     }
     lastPageRef.current = { pathname, analytics, marketing };
-  }, [choice, pathname, ready]);
+  }, [choice, pathname, ready, pages]);
 
   useEffect(() => {
     const open = () => {
@@ -249,10 +293,7 @@ export function CookieConsent() {
       const next = readChoice();
       setChoice(next);
       setDraft({ analytics: next?.analytics ?? false, marketing: next?.marketing ?? false });
-      if (next) syncTracking(next);
-      else if (window.fbq && TRACKING.metaPixelId) window.fbq("consent", "revoke");
-      if (!next?.marketing) clearOptionalCookies();
-      window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: next }));
+      updateTracking(next);
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
@@ -264,12 +305,12 @@ export function CookieConsent() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setPreferencesOpen(false);
-        requestAnimationFrame(() => openerRef.current?.focus());
+        restoreFocus();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [preferencesOpen]);
+  }, [preferencesOpen, restoreFocus]);
 
   if (!ready) return null;
 
@@ -281,33 +322,37 @@ export function CookieConsent() {
     <aside
       role="region"
       aria-label="Cookie consent"
-      className="cookie-consent fixed bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] left-3 z-[60] w-[calc(100%-1.5rem)] rounded-xl border border-white/12 bg-[#111113] p-4 text-white shadow-[0_12px_36px_rgba(0,0,0,0.42)] sm:bottom-6 sm:left-auto sm:right-24 sm:w-[min(680px,calc(100vw-7rem))] sm:p-4"
+      className="cookie-consent fixed bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] left-3 z-[60] w-[calc(100%-1.5rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-md border border-white/20 bg-[#111113] p-4 text-white shadow-[0_12px_36px_rgba(0,0,0,0.42)] sm:bottom-6 sm:left-auto sm:right-24 sm:w-[min(680px,calc(100vw-7rem))] sm:p-4"
     >
       {showNotice ? (
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
+        <div className="flex flex-col gap-3 sm:gap-3">
           <div className="min-w-0">
+            <p className="font-display text-xl mb-1">Your privacy. Your choice.</p>
             <p className="text-[13px] leading-5 text-white/80">
-              We use cookies and similar technologies to keep NairobiX working, understand site usage, and measure marketing performance.
+              We use essential technologies to operate our website. With your permission, we may also use optional technologies to improve your experience and understand website performance.
             </p>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 text-xs">
               <button
+                ref={manageRef}
                 type="button"
                 onClick={() => {
                   openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+                  setDraft({ analytics: false, marketing: false });
                   setPreferencesOpen(true);
                 }}
                 className="rounded-sm text-[#F97316] underline decoration-[#F97316]/40 underline-offset-2 hover:decoration-[#F97316] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]"
               >
                 Manage preferences
               </button>
-              <Link href="/cookie-policy" className="rounded-sm text-white/55 underline decoration-white/20 underline-offset-2 hover:text-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]">
-                Cookie policy
+              <Link prefetch={false} href="/privacy-policy" className="mr-2 text-xs text-white/75 underline underline-offset-2">Privacy Policy</Link>
+              <Link prefetch={false} href="/cookie-policy" className="rounded-sm text-white/70 underline decoration-white/20 underline-offset-2 hover:text-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]">
+                Cookie Policy
               </Link>
             </div>
           </div>
-          <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end">
+          <div className="grid shrink-0 grid-cols-2 gap-2 sm:max-w-sm">
             <button type="button" onClick={() => applyChoice({ analytics: false, marketing: false })} className="cookie-action">
-              Reject non-essential
+              Reject optional
             </button>
             <button type="button" onClick={() => applyChoice({ analytics: true, marketing: true })} className="cookie-action">
               Accept all
@@ -327,7 +372,7 @@ export function CookieConsent() {
               aria-label="Close cookie preferences"
               onClick={() => {
                 setPreferencesOpen(false);
-                requestAnimationFrame(() => openerRef.current?.focus());
+                restoreFocus();
               }}
               className="rounded-md p-1 text-white/60 hover:bg-white/8 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]"
             >
@@ -339,25 +384,26 @@ export function CookieConsent() {
           </p>
           <div className="mt-3 divide-y divide-white/8 border-y border-white/8">
             <div className="flex items-center justify-between gap-4 py-2.5">
-              <div><p className="text-xs font-medium text-white">Essential</p><p className="mt-0.5 text-[11px] text-white/50">Core site functions and your saved choice</p></div>
-              <span className="text-[11px] font-medium text-white/50">Always active</span>
+              <div><p className="text-xs font-medium text-white">Essential</p><p className="mt-0.5 text-[11px] text-white/70">Core site functions and your saved choice</p></div>
+              <span className="text-[11px] font-medium text-white/70">Always active</span>
             </div>
             <div className="flex items-center justify-between gap-4 py-2.5">
-              <div><p className="text-xs font-medium text-white">Analytics</p><p className="mt-0.5 text-[11px] text-white/50">Helps us understand site usage (Google Analytics)</p></div>
+              <div><p className="text-xs font-medium text-white">Analytics</p><p className="mt-0.5 text-[11px] text-white/70">Helps us understand site usage (Google Analytics)</p></div>
               <Toggle label="Allow analytics cookies" checked={draft.analytics} onChange={(analytics) => setDraft((value) => ({ ...value, analytics }))} />
             </div>
             <div className="flex items-center justify-between gap-4 py-2.5">
-              <div><p className="text-xs font-medium text-white">Marketing</p><p className="mt-0.5 text-[11px] text-white/50">Measures marketing (Meta and, when enabled, Google Ads)</p></div>
+              <div><p className="text-xs font-medium text-white">Marketing</p><p className="mt-0.5 text-[11px] text-white/70">Links campaigns to enquiries and measures advertising</p></div>
               <Toggle label={gpc ? "Marketing disabled by your Global Privacy Control signal" : "Allow marketing cookies"} checked={!gpc && draft.marketing} disabled={gpc} onChange={(marketing) => setDraft((value) => ({ ...value, marketing }))} />
             </div>
           </div>
-          {gpc ? <p className="mt-2 text-[11px] leading-4 text-white/55">Your browser’s Global Privacy Control signal keeps marketing off.</p> : null}
+          {gpc ? <p className="mt-2 text-[11px] leading-4 text-white/70">Your browser’s Global Privacy Control signal keeps marketing off.</p> : null}
           <div className="mt-3 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <button type="button" onClick={() => applyChoice({ analytics: false, marketing: false })} className="cookie-action">Reject non-essential</button>
+            <button type="button" onClick={() => applyChoice({ analytics: false, marketing: false })} className="cookie-action">Reject optional</button>
             <button type="button" onClick={() => applyChoice(draft)} className="cookie-action">Save preferences</button>
             <button type="button" onClick={() => applyChoice({ analytics: true, marketing: true })} className="cookie-action">Accept all</button>
           </div>
-          <Link href="/cookie-policy" className="mt-2 inline-flex rounded-sm text-[11px] text-white/55 underline decoration-white/20 underline-offset-2 hover:text-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]">Read the Cookie Policy</Link>
+          <Link prefetch={false} href="/privacy-policy" className="mr-2 text-xs text-white/75 underline underline-offset-2">Privacy Policy</Link>
+              <Link prefetch={false} href="/cookie-policy" className="mt-2 inline-flex rounded-sm text-[11px] text-white/70 underline decoration-white/20 underline-offset-2 hover:text-white/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]">Read the Cookie Policy</Link>
         </section>
       )}
     </aside>

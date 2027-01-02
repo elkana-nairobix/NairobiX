@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { allowPublicRequest, readLimitedJson } from "@/lib/public-request";
 import { NextResponse, after } from "next/server";
 import { submitLead } from "@/lib/leads";
@@ -5,9 +6,11 @@ import { requestContext, sendMetaEvent, type MetaServerEvent } from "@/lib/meta-
 
 // Forms whose success is a Meta conversion (mirrors lib/analytics.ts).
 const META_EVENT_FOR_FORM: Record<string, MetaServerEvent["eventName"]> = {
+  "get-started": "Lead",
   "business-growth-audit": "Lead",
   "request-solution": "Lead",
   contact: "Contact",
+  "general-enquiry": "Contact",
 };
 
 function sanitizeString(value: unknown): string {
@@ -18,7 +21,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-const recentLeadReferences = new Map<string, number>();
+const recentLeadReferences = new Map<string, { createdAt: number; fingerprint?: string }>();
 const pendingLeadReferences = new Set<string>();
 
 export async function POST(request: Request) {
@@ -32,14 +35,24 @@ export async function POST(request: Request) {
     }
 
     const formType = sanitizeString(json.formType);
-    const leadReference = sanitizeString(json.Lead_Reference);
+    const reference = sanitizeString(json.Lead_Reference);
+    const website = formType === "general-enquiry" || formType === "get-started";
+    const leadReference = reference ? formType + ":" + reference : "";
+    // Tracking IDs change on retry. Bind a confirmed reference to its form fields only.
+    const fingerprint = website ? createHash("sha256").update(JSON.stringify([
+      json.name, json.email, json.company, json.message, json.phone, json.website, json.solutions, json.objectives,
+    ])).digest("hex") : undefined;
     const now = Date.now();
 
     if (leadReference) {
-      for (const [reference, createdAt] of recentLeadReferences) {
+      for (const [reference, { createdAt }] of recentLeadReferences) {
         if (now - createdAt > 10 * 60 * 1000) recentLeadReferences.delete(reference);
       }
-      if (recentLeadReferences.has(leadReference)) {
+      const previous = recentLeadReferences.get(leadReference);
+      if (previous) {
+        if (previous.fingerprint !== fingerprint) {
+          return NextResponse.json({ success: false, error: "This reference has already been used." }, { status: 409 });
+        }
         return NextResponse.json({ success: true, message: "Form submitted successfully." }, { status: 200 });
       }
     }
@@ -55,7 +68,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: result.error }, { status: result.status });
     }
 
-    if (leadReference) recentLeadReferences.set(leadReference, now);
+    if (leadReference) recentLeadReferences.set(leadReference, { createdAt: Date.now(), fingerprint });
 
     // Server-side conversion, sent after the response so it never slows the visitor down.
     const metaEvent = META_EVENT_FOR_FORM[formType];
@@ -66,10 +79,6 @@ export async function POST(request: Request) {
           eventName: metaEvent,
           eventId: context.eventId!,
           sourceUrl: context.sourceUrl,
-          email: sanitizeString(json.Email),
-          phone: sanitizeString(json.Phone),
-          firstName: sanitizeString(json.First_Name),
-          lastName: sanitizeString(json.Last_Name),
           fbp: context.fbp,
           fbc: context.fbc,
           ip: context.ip,

@@ -7,7 +7,7 @@ export const contentType = "image/png";
 export default function Image() {
   return createOpenGraphImage({
     eyebrow: "ABOUT NAIROBIX",
-    title: "A partner who sees the whole system",
-    subtitle: "Strategy · Marketing · CRM · Automation · Digital",
+    title: "Progress begins with a different perspective.",
+    subtitle: "Growth & Digital Transformation Partner",
   });
 }

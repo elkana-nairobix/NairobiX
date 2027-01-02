@@ -2,15 +2,16 @@ import type { InsightArticleInput } from "../types";
 
 export const leadsButLostSales: InsightArticleInput = {
   slug: "why-businesses-have-leads-but-lose-sales",
-  category: "CRM & Sales",
+  category: "Marketing",
+  tags: ["CRM & Sales", "conversion"],
   title: "Why Your Business Has Leads but Still Loses Sales",
   dek: "More enquiries rarely fix a conversion problem. Most lost sales happen after the lead arrives — in the gaps between capture, response, follow-up and measurement.",
   description:
     "Where sales actually go missing between the first enquiry and the closed deal, what the research says about response time, and a seven-stage model for finding the leaks in your own process.",
   publishedDate: "2026-09-30",
-  heroImage: "/images/photography/pexels-a-darmel-8134095.jpg",
-  heroImageAlt: "Close-up of hands typing on a laptop keyboard in low light.",
-  relatedSolutionIds: ["crm-sales", "business-automation", "growth-strategy"],
+  heroImage: "/images/insights/8837553.webp",
+  heroImageAlt: "Two people shaking hands across a table of sales documents.",
+  relatedSolutionIds: ["digital-marketing", "crm-business-systems"],
   related: ["whatsapp-is-not-a-crm", "marketing-sales-crm-one-system", "what-to-automate-first"],
   sections: [
     {

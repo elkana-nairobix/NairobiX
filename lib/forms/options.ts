@@ -76,25 +76,6 @@ export const INVESTMENT_OPTIONS = [
   "KSh 100,000+",
 ];
 
-export const PARTNER_TYPE_OPTIONS = [
-  "Business Consultant",
-  "Marketing Agency",
-  "Business Centre",
-  "Cyber Cafe / ICT Centre",
-  "Printing / Branding Centre",
-];
-
-// The four canonical NairobiX Opportunities Network engagement types. Kept
-// as this exported name (imported by the application form and Nia's tool
-// schema) even though the field/variable name predates the Network rename —
-// see lib/leads.ts for why the underlying Zoho field API name is unchanged.
-export const PARTNERSHIP_INTEREST_OPTIONS = [
-  "Generate Opportunities",
-  "Collaborate on Projects",
-  "Provide Expertise",
-  "Build Strategic Relationships",
-];
-
 export const DISCUSSION_TOPIC_OPTIONS = [
   "Growth Strategy",
   "Digital Marketing",
@@ -102,41 +83,4 @@ export const DISCUSSION_TOPIC_OPTIONS = [
   "Business Automation",
   "AI Solutions",
   "Website & Digital Solutions",
-];
-
-// Opportunity Network application — new interactive wizard field set. Not
-// yet mapped to Zoho (lib/leads.ts still submits Partner_Type/
-// Partnership_Interest/Partnership_Motivation above); the CRM/API mapping
-// for these is a follow-up the site owner is doing directly in Zoho.
-export const APPLICANT_TYPE_OPTIONS = ["Individual", "Organization"];
-
-export const CONTRIBUTION_AREA_OPTIONS = [
-  { label: "Generate Opportunities", value: "Generate Opportunities", description: "Introduce relevant business opportunities." },
-  { label: "Provide Expertise", value: "Provide Expertise", description: "Contribute specialized knowledge or expertise." },
-  { label: "Provide Services", value: "Provide Services", description: "Provide defined services or capabilities." },
-  { label: "Collaborate on Projects", value: "Collaborate on Projects", description: "Collaborate with NairobiX on approved projects." },
-];
-
-export const OPPORTUNITY_ACCESS_OPTIONS = [
-  "Business Owners",
-  "Entrepreneurs",
-  "SMEs",
-  "Startups",
-  "Corporate Organizations",
-  "Professionals",
-  "Institutions",
-  "Industry Networks",
-  "Community Networks",
-  "Other",
-];
-
-export const RELATIONSHIP_TO_OPPORTUNITIES_OPTIONS = [
-  "Direct Business Relationship",
-  "Client Relationship",
-  "Professional Relationship",
-  "Customer Relationship",
-  "Decision-Maker Access",
-  "Industry Network",
-  "Community Network",
-  "Other",
 ];
